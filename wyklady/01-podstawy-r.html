@@ -3578,45 +3578,26 @@ Pokaż wynik
 
 <p>W nawiasie kwadratowym <code>TRUE</code> wybiera element, a <code>FALSE</code> go pomija.</p>
 
-</article></slide><slide class=""><hgroup><h2>Dlaczego porównanie z NA zawodzi?</h2></hgroup><article  id="dlaczego-porównanie-z-na-zawodzi">
-
-<pre class = 'prettyprint lang-r'>x &lt;- c(0, NA, 5)
-x == NA</pre>
-
-<details>
-
-<summary>
-
-Pokaż wynik
-
-</summary>
-
-<pre>## [1] NA NA NA</pre>
-
-</details>
-
-<pre class = 'prettyprint lang-r'>is.na(x)</pre>
-
-<details>
-
-<summary>
-
-Pokaż wynik
-
-</summary>
-
-<pre>## [1] FALSE  TRUE FALSE</pre>
-
-</details>
-
-<p>Operator równości pyta o wartość, której nie znamy. Funkcja <code>is.na()</code> odpowiada, czy w danej pozycji zapisano brak.</p>
-
 </article></slide><slide class=""><hgroup><h2>Jak opisać zakres stężeń?</h2></hgroup><article  id="jak-opisać-zakres-stężeń">
 
 <p><code>&amp;</code> oznacza „i”: oba warunki muszą być spełnione. Znak <code>|</code> oznacza „lub”: wystarczy jeden spełniony warunek.</p>
 
 <pre class = 'prettyprint lang-r'>x &lt;- c(4, 5, 7, 8, 9)
-x &gt;= 5 &amp; x &lt;= 8</pre>
+x == 5</pre>
+
+<details>
+
+<summary>
+
+Pokaż wynik
+
+</summary>
+
+<pre>## [1] FALSE  TRUE FALSE FALSE FALSE</pre>
+
+</details>
+
+<pre class = 'prettyprint lang-r'>x &gt;= 5 &amp; x &lt;= 8</pre>
 
 <details>
 
@@ -3665,13 +3646,38 @@ Pokaż wynik
 
 </details>
 
-<p>Jakie wartości mają <code>zmierzono</code> i <code>wybrane</code> dla próbki C?</p>
+</article></slide><slide class=""><hgroup><h2>Dlaczego porównanie z NA zawodzi?</h2></hgroup><article  id="dlaczego-porównanie-z-na-zawodzi">
 
-</article></slide><slide class=""><hgroup><h2>Sprawdź przypadek graniczny</h2></hgroup><article  id="sprawdź-przypadek-graniczny">
+<pre class = 'prettyprint lang-r'>x &lt;- c(0, NA, 5)
+x == NA</pre>
 
-<p>Specyfikacja brzmi „od 5 do 8 mg/l włącznie”. W kodzie widzisz <code>x &gt;= 5 &amp; x &lt; 8</code>.</p>
+<details>
 
-<p>Która z trzech wartości wykryje błąd: <strong>4,9</strong>, <strong>7</strong> czy <strong>8</strong>? Wybierz jedną i wyjaśnij różnicę między wynikiem oczekiwanym a uzyskanym.</p>
+<summary>
+
+Pokaż wynik
+
+</summary>
+
+<pre>## [1] NA NA NA</pre>
+
+</details>
+
+<pre class = 'prettyprint lang-r'>is.na(x)</pre>
+
+<details>
+
+<summary>
+
+Pokaż wynik
+
+</summary>
+
+<pre>## [1] FALSE  TRUE FALSE</pre>
+
+</details>
+
+<p>Operator równości pyta o wartość, której nie znamy. Funkcja <code>is.na()</code> odpowiada, czy w danej pozycji zapisano brak.</p>
 
 </article></slide><slide class=""><hgroup><h2>Kontrola rozwiązania na granicach</h2></hgroup><article  id="kontrola-rozwiązania-na-granicach">
 
@@ -3690,8 +3696,6 @@ Pokaż wynik
 <pre>## [1] 5 7 8</pre>
 
 </details>
-
-<p>Który operator trzeba zmienić, żeby z wyniku zniknęła tylko ósemka? Jak zmieniłbyś dane testowe, gdyby stężenia zapisywano z dokładnością do 0,1 mg/l?</p>
 
 </article></slide><slide class=""><hgroup><h2>Od wyboru do odpowiedzi</h2></hgroup><article  id="od-wyboru-do-odpowiedzi">
 
@@ -3732,8 +3736,6 @@ Pokaż wynik
 ##             5             4             2</pre>
 
 </details>
-
-<p>Dwie osoby zgłaszają 40% i 50% przekroczeń. Jaki mianownik przyjęła każda z nich?</p>
 
 </article></slide><slide class=""><hgroup><h2>Z których pomiarów powstaje średnia?</h2></hgroup><article  id="z-których-pomiarów-powstaje-średnia">
 
@@ -3781,20 +3783,12 @@ Pokaż wynik
 
 </details>
 
-<p>Dla dwóch ostatnich wyników odtwórz sumę i liczbę składników.</p>
-
-</article></slide><slide class=""><hgroup><h2>Czy zero oznacza brak pomiaru?</h2></hgroup><article  id="czy-zero-oznacza-brak-pomiaru">
-
-<p>W pliku odczytano trzy wyniki: <code>0, NA, 6</code>. Laboratorium potwierdziło, że zero jest prawidłowym pomiarem.</p>
-
-<p>Analityk zastąpił wszystkie braki zerami. Jak zmienił liczbę dostępnych pomiarów i średnią? Czy da się po tej operacji odtworzyć pierwotne dane?</p>
-
 </article></slide><slide class=""><hgroup><h2>Co faktycznie zapisuje ta zamiana?</h2></hgroup><article  id="co-faktycznie-zapisuje-ta-zamiana">
 
 <pre class = 'prettyprint lang-r'>oryginal &lt;- c(0, NA, 6)
 kopia &lt;- oryginal
 kopia[is.na(kopia)] &lt;- 0
-c(przed = mean(oryginal, na.rm = TRUE), po = mean(kopia))</pre>
+c(przed = mean(oryginal, na.rm = TRUE), po = mean(kopia, na.rm = TRUE))</pre>
 
 <details>
 
@@ -3808,8 +3802,6 @@ Pokaż wynik
 ##     3     2</pre>
 
 </details>
-
-<p>Którą z dwóch średnich umieścisz w raporcie i z jakim mianownikiem?</p>
 
 </article></slide><slide class=""><hgroup><h2>Co jeśli żaden pomiar nie przekracza progu?</h2></hgroup><article  id="co-jeśli-żaden-pomiar-nie-przekracza-progu">
 
@@ -3842,7 +3834,7 @@ Pokaż wynik
 
 </details>
 
-<p>Pusty wektor ma długość zero. Jego średnia daje <code>NaN</code>, bo nie można podzielić sumy przez zero. Jak wyjaśnisz wynik średniej osobie czytającej raport?</p>
+<p>Pusty wektor ma długość zero. Jego średnia daje <code>NaN</code>, bo nie można podzielić sumy przez zero.</p>
 
 </article></slide><slide class="segue dark nobackground level1"><hgroup class = 'auto-fadein'><h2>Typy danych</h2></hgroup><article  id="typy-danych">
 
@@ -3971,9 +3963,7 @@ Pokaż wynik
 
 </details>
 
-</article></slide><slide class=""><hgroup><h2>Tekst i identyfikatory próbek</h2></hgroup><article  id="tekst-i-identyfikatory-próbek">
-
-<p>Cudzysłów pozwala zachować dokładny zapis identyfikatora. Po zamianie na liczbę etykiety <code>&quot;007&quot;</code> i <code>&quot;7&quot;</code> dają tę samą wartość.</p>
+</article></slide><slide class=""><hgroup><h2>Konwersja tekst - liczba</h2></hgroup><article  id="konwersja-tekst---liczba">
 
 <pre class = 'prettyprint lang-r'>etykiety &lt;- c(&quot;007&quot;, &quot;7&quot;)
 etykiety</pre>

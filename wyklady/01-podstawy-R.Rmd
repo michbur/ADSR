@@ -238,22 +238,13 @@ stezenie[powyzej]
 
 W nawiasie kwadratowym `TRUE` wybiera element, a `FALSE` go pomija. 
 
-## Dlaczego porównanie z NA zawodzi?
-
-```{r test-braku}
-x <- c(0, NA, 5)
-x == NA
-is.na(x)
-```
-
-Operator równości pyta o wartość, której nie znamy. Funkcja `is.na()` odpowiada, czy w danej pozycji zapisano brak.
-
 ## Jak opisać zakres stężeń?
 
 `&` oznacza „i”: oba warunki muszą być spełnione. Znak `|` oznacza „lub”: wystarczy jeden spełniony warunek.
 
 ```{r zakres}
 x <- c(4, 5, 7, 8, 9)
+x == 5
 x >= 5 & x <= 8
 x < 5 | x > 8
 ```
@@ -268,13 +259,16 @@ wybrane <- zmierzono & powyzej
 wybrane
 ```
 
-Jakie wartości mają `zmierzono` i `wybrane` dla próbki C?
+## Dlaczego porównanie z NA zawodzi?
 
-## Sprawdź przypadek graniczny
+```{r test-braku}
+x <- c(0, NA, 5)
+x == NA
+is.na(x)
+```
 
-Specyfikacja brzmi „od 5 do 8 mg/l włącznie”. W kodzie widzisz `x >= 5 & x < 8`.
+Operator równości pyta o wartość, której nie znamy. Funkcja `is.na()` odpowiada, czy w danej pozycji zapisano brak.
 
-Która z trzech wartości wykryje błąd: **4,9**, **7** czy **8**? Wybierz jedną i wyjaśnij różnicę między wynikiem oczekiwanym a uzyskanym.
 
 ## Kontrola rozwiązania na granicach
 
@@ -283,8 +277,6 @@ test <- c(4, 5, 7, 8, 9, NA)
 ok <- !is.na(test) & test >= 5 & test <= 8
 test[ok]
 ```
-
-Który operator trzeba zmienić, żeby z wyniku zniknęła tylko ósemka? Jak zmieniłbyś dane testowe, gdyby stężenia zapisywano z dokładnością do 0,1 mg/l?
 
 ## Od wyboru do odpowiedzi
 
@@ -304,8 +296,6 @@ c(probki = length(stezenie),
   przekroczenia = sum(wybrane))
 ```
 
-Dwie osoby zgłaszają 40% i 50% przekroczeń. Jaki mianownik przyjęła każda z nich?
-
 ## Z których pomiarów powstaje średnia?
 
 Funkcja `mean()` oblicza średnią arytmetyczną. Argument `na.rm = TRUE` pomija brakujące wartości przy obliczeniu.
@@ -316,24 +306,15 @@ mean(stezenie, na.rm = TRUE)
 mean(stezenie[wybrane])
 ```
 
-Dla dwóch ostatnich wyników odtwórz sumę i liczbę składników.
-
-## Czy zero oznacza brak pomiaru?
-
-W pliku odczytano trzy wyniki: `0, NA, 6`. Laboratorium potwierdziło, że zero jest prawidłowym pomiarem.
-
-Analityk zastąpił wszystkie braki zerami. Jak zmienił liczbę dostępnych pomiarów i średnią? Czy da się po tej operacji odtworzyć pierwotne dane?
-
 ## Co faktycznie zapisuje ta zamiana?
 
 ```{r zera}
 oryginal <- c(0, NA, 6)
 kopia <- oryginal
 kopia[is.na(kopia)] <- 0
-c(przed = mean(oryginal, na.rm = TRUE), po = mean(kopia))
+c(przed = mean(oryginal, na.rm = TRUE), po = mean(kopia, na.rm = TRUE))
 ```
 
-Którą z dwóch średnich umieścisz w raporcie i z jakim mianownikiem?
 
 ## Co jeśli żaden pomiar nie przekracza progu?
 
@@ -343,7 +324,7 @@ length(wysokie)
 mean(wysokie)
 ```
 
-Pusty wektor ma długość zero. Jego średnia daje `NaN`, bo nie można podzielić sumy przez zero. Jak wyjaśnisz wynik średniej osobie czytającej raport?
+Pusty wektor ma długość zero. Jego średnia daje `NaN`, bo nie można podzielić sumy przez zero. 
 
 # Typy danych
 
@@ -377,9 +358,8 @@ typeof(numery)
 typeof(as.double(numery))
 ```
 
-## Tekst i identyfikatory próbek
+## Konwersja tekst - liczba
 
-Cudzysłów pozwala zachować dokładny zapis identyfikatora. Po zamianie na liczbę etykiety `"007"` i `"7"` dają tę samą wartość.
 
 ```{r etykiety-probek}
 etykiety <- c("007", "7")
