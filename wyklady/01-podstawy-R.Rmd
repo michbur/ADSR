@@ -1,0 +1,465 @@
+---
+title: "Pierwsze spotkanie z R i RStudio"
+subtitle: "Analiza danych w środowisku R"
+author: "Michał Burdukiewicz"
+date: "17 grudnia 2026"
+lang: pl
+output:
+  ioslides_presentation:
+    widescreen: true
+    self_contained: true
+---
+
+<style>
+slides > slide {
+  font-family: 'Montserrat', sans-serif;
+}
+
+.center {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+details { 
+  margin: .35em 0;
+}
+
+details > summary {
+  font-size: 50%;
+  color: #155878; cursor: pointer; 
+}
+
+details pre { 
+  margin: .3em 0; 
+}
+
+</style>
+
+```{r ustawienia, include=FALSE, purl=FALSE}
+knitr::opts_chunk$set(collapse = FALSE)
+knitr::knit_hooks$set(output = function(x, options) {
+  wynik <- htmltools::htmlEscape(trimws(x, which = "right"))
+  paste0("\n\n<details><summary>Pokaż wynik</summary><pre>",
+         wynik, "</pre></details>\n\n")
+})
+```
+
+# R i RStudio
+
+## Czym jest R?
+
+R to język, w którym zapisujemy polecenia, oraz środowisko, które je wykonuje. 
+
+## W czym pracujemy?
+
+**R** wykonuje obliczenia. **RStudio Desktop** to aplikacja, w której piszemy polecenia, przekazujemy je do R i oglądamy wyniki.
+
+Na własnym komputerze najpierw instalujemy R, potem RStudio Desktop.
+
+## Gdzie patrzeć po otwarciu RStudio?
+
+<img src="figury/rstudio.PNG" alt="Okno RStudio z czterema panelami" style="height:385px; max-width:100%; object-fit:contain;">
+
+Czerwony: skrypt. 
+
+## Gdzie patrzeć po otwarciu RStudio?
+
+<img src="figury/rstudio.PNG" alt="Okno RStudio z czterema panelami" style="height:385px; max-width:100%; object-fit:contain;">
+
+Niebieski: konsola. 
+
+## Gdzie patrzeć po otwarciu RStudio?
+
+<img src="figury/rstudio.PNG" alt="Okno RStudio z czterema panelami" style="height:385px; max-width:100%; object-fit:contain;">
+
+Żółty: obiekty i historia. 
+
+## Gdzie patrzeć po otwarciu RStudio?
+
+<img src="figury/rstudio.PNG" alt="Okno RStudio z czterema panelami" style="height:385px; max-width:100%; object-fit:contain;">
+
+Zielony: pliki, wykresy i pomoc.
+
+## Pierwsze polecenie w konsoli
+
+W panelu **Console** znak `>` oznacza, że R czeka na polecenie. Wpisanie `2 + 2` i naciśnięcie Enter daje taki zapis:
+
+```text
+> 2 + 2
+[1] 4
+```
+
+Wynik to **4**. Oznaczenie `[1]` mówi, że wydruk w tym wierszu zaczyna się od pierwszego elementu wyniku.
+
+## Jak odczytać zapis sesji w R?
+
+<img src="figury/first-code.PNG" alt="Konsola z pierwszymi działaniami arytmetycznymi" style="height:260px; max-width:100%; object-fit:contain;">
+
+
+## Jak zachować polecenia?
+
+**Skrypt** to plik tekstowy z poleceniami. W RStudio można go utworzyć przez **File → New File → R Script** i zapisać z rozszerzeniem `.R`.
+
+## Środowisko
+
+Polecenie `x1 <- 5` nadaje liczbie 5 nazwę `x1`. Znak `<-` czytamy „przypisz”. 
+
+```{r echo=TRUE,eval=FALSE}
+x1 <- 5
+x2 <- 6
+x3 <- 15
+x4 <- 8.4
+```
+
+
+## Środowisko
+
+W zakładce **Environment** pojawią się obiekty. 
+
+<img src="figury/xyz.PNG" alt="Zakładka Environment z nazwami i wartościami czterech obiektów" style="height:185px; max-width:100%; object-fit:contain;">
+
+
+## Co zostaje po zakończeniu sesji?
+
+Sesja trwa od uruchomienia R do jego zamknięcia lub restartu. W czasie sesji R przechowuje obiekty w pamięci. 
+
+Zapisany skrypt pozostaje plikiem na dysku.
+
+## Co zostaje po zakończeniu sesji?
+
+Zapisanie skryptu nie jest równoważne z zapisaniem generowanych przez niego obiektów.
+
+## Gdzie są pliki projektu?
+
+**Projekt RStudio** grupuje pliki dotyczące jednej pracy we wspólnym folderze. Otwarcie pliku `.Rproj` ustawia ten folder jako punkt wyjścia przy odczycie i zapisie plików.
+
+## Jak czytać zapis funkcji?
+
+W zapisie `round(2.75)` nazwa `round` wskazuje czynność: zaokrąglenie. W nawiasie podajemy wartość, na której funkcja ma wykonać działanie (argument).
+
+```{r pierwsza-funkcja}
+round(2.75)
+```
+
+# Podstawowe operacje
+
+## Pięć próbek 
+
+| Próbka | A | B | C | D | E |
+|--------|---|---|---|---|---|
+| Stężenie [mg/l] | 4 | 7 | brak | 5 | 9 |
+
+## Jak zapisać pięć pomiarów razem?
+
+**Wektor** to uporządkowana seria wartości jednego typu. Funkcja `c()` łączy wartości. Nadajemy im nazwy A–E, a przez `NA` oznaczamy brak pomiaru dla C.
+
+```{r pomiary}
+stezenie <- c(A = 4, B = 7, C = NA, D = 5, E = 9)
+stezenie
+```
+
+## Jak zapisać próg pomiaru?
+
+Próg wynosi 5 mg/l. Nadajemy tej liczbie nazwę `prog`, żeby można jej było użyć w kolejnych obliczeniach.
+
+```{r przypisanie}
+prog <- 5
+```
+
+## Ile próbek jest zapisanych w wektorze?
+
+```{r opis-serii}
+length(stezenie)
+```
+
+## Jak wskazać konkretną próbkę?
+
+W nawiasach kwadratowych podajemy pozycje lub nazwy elementów. W R pierwsza pozycja ma numer 1.
+
+```{r indeksy}
+stezenie[c(2, 5)]
+stezenie[c("B", "E")]
+```
+
+## Wybór za pomocą indeksu
+
+```{r powtorzony-indeks}
+stezenie[c(5, 2, 2)]
+```
+
+## Ujemne indeksy
+
+```{r}
+stezenie[-3]
+```
+
+
+## Czy próbka rzeczywiście istnieje?
+
+```{r brak-nazwy}
+stezenie[c("C", "F")]
+c("C", "F") %in% names(stezenie)
+```
+
+## Operacje wektorowe
+
+Aby przejść z mg/l na µg/l, mnożymy przez 1000.
+
+```{r jednostki}
+stezenie_ug <- stezenie * 1000
+stezenie_ug
+```
+
+## Jak porównać dwa wektory?
+
+Każdą próbkę zmierzono ponownie. Odejmując pierwszy wynik od drugiego, otrzymamy zmianę stężenia w mg/l.
+
+```{r drugi-pomiar}
+drugi <- c(A = 5, B = 7, C = 8, D = 4, E = 10)
+drugi - stezenie
+```
+
+## Które stężenia przekraczają próg?
+
+Znak `>` między dwiema wartościami oznacza „większe od”. Otrzymamy `TRUE` (tak), `FALSE` (nie) albo `NA`, kiedy brakuje pomiaru.
+
+```{r warunek}
+prog <- 5
+powyzej <- stezenie > prog
+powyzej
+```
+
+## Co wybierze nawias kwadratowy?
+
+```{r indeks-logiczny}
+stezenie[powyzej]
+```
+
+W nawiasie kwadratowym `TRUE` wybiera element, a `FALSE` go pomija. 
+
+## Dlaczego porównanie z NA zawodzi?
+
+```{r test-braku}
+x <- c(0, NA, 5)
+x == NA
+is.na(x)
+```
+
+Operator równości pyta o wartość, której nie znamy. Funkcja `is.na()` odpowiada, czy w danej pozycji zapisano brak.
+
+## Jak opisać zakres stężeń?
+
+`&` oznacza „i”: oba warunki muszą być spełnione. Znak `|` oznacza „lub”: wystarczy jeden spełniony warunek.
+
+```{r zakres}
+x <- c(4, 5, 7, 8, 9)
+x >= 5 & x <= 8
+x < 5 | x > 8
+```
+
+## Jak połączyć dwa warunki?
+
+Znak `!` odwraca odpowiedź logiczną. Wyrażenie `!is.na(stezenie)` wskazuje próbki z dostępnym pomiarem. Łączymy ten warunek z przekroczeniem progu.
+
+```{r maska}
+zmierzono <- !is.na(stezenie)
+wybrane <- zmierzono & powyzej
+wybrane
+```
+
+Jakie wartości mają `zmierzono` i `wybrane` dla próbki C?
+
+## Sprawdź przypadek graniczny
+
+Specyfikacja brzmi „od 5 do 8 mg/l włącznie”. W kodzie widzisz `x >= 5 & x < 8`.
+
+Która z trzech wartości wykryje błąd: **4,9**, **7** czy **8**? Wybierz jedną i wyjaśnij różnicę między wynikiem oczekiwanym a uzyskanym.
+
+## Kontrola rozwiązania na granicach
+
+```{r granice}
+test <- c(4, 5, 7, 8, 9, NA)
+ok <- !is.na(test) & test >= 5 & test <= 8
+test[ok]
+```
+
+Który operator trzeba zmienić, żeby z wyniku zniknęła tylko ósemka? Jak zmieniłbyś dane testowe, gdyby stężenia zapisywano z dokładnością do 0,1 mg/l?
+
+## Od wyboru do odpowiedzi
+
+```{r dwie-probki}
+stezenie[wybrane]
+```
+
+B i E przekroczyły 5 mg/l. W obu przypadkach znamy wynik pomiaru. Teraz możemy zapytać o ich średnią oraz o to, jaką część zmierzonych próbek stanowią.
+
+## Co właściwie liczymy?
+
+Funkcja `length()` liczy wszystkie pozycje w wektorze. Przy sumowaniu wartości logicznych `TRUE` liczy się jako 1, a `FALSE` jako 0.
+
+```{r liczebnosci}
+c(probki = length(stezenie),
+  pomiary = sum(zmierzono),
+  przekroczenia = sum(wybrane))
+```
+
+Dwie osoby zgłaszają 40% i 50% przekroczeń. Jaki mianownik przyjęła każda z nich?
+
+## Z których pomiarów powstaje średnia?
+
+Funkcja `mean()` oblicza średnią arytmetyczną. Argument `na.rm = TRUE` pomija brakujące wartości przy obliczeniu.
+
+```{r srednie}
+mean(stezenie)
+mean(stezenie, na.rm = TRUE)
+mean(stezenie[wybrane])
+```
+
+Dla dwóch ostatnich wyników odtwórz sumę i liczbę składników.
+
+## Czy zero oznacza brak pomiaru?
+
+W pliku odczytano trzy wyniki: `0, NA, 6`. Laboratorium potwierdziło, że zero jest prawidłowym pomiarem.
+
+Analityk zastąpił wszystkie braki zerami. Jak zmienił liczbę dostępnych pomiarów i średnią? Czy da się po tej operacji odtworzyć pierwotne dane?
+
+## Co faktycznie zapisuje ta zamiana?
+
+```{r zera}
+oryginal <- c(0, NA, 6)
+kopia <- oryginal
+kopia[is.na(kopia)] <- 0
+c(przed = mean(oryginal, na.rm = TRUE), po = mean(kopia))
+```
+
+Którą z dwóch średnich umieścisz w raporcie i z jakim mianownikiem?
+
+## Co jeśli żaden pomiar nie przekracza progu?
+
+```{r pusty}
+wysokie <- stezenie[zmierzono & (stezenie > 10)]
+length(wysokie)
+mean(wysokie)
+```
+
+Pusty wektor ma długość zero. Jego średnia daje `NaN`, bo nie można podzielić sumy przez zero. Jak wyjaśnisz wynik średniej osobie czytającej raport?
+
+# Typy danych
+
+## Liczba, tekst czy wartość logiczna?
+
+Liczba `7`, tekst `"7"` i odpowiedź logiczna `TRUE` (prawda) to trzy różne rodzaje wartości. Funkcja `typeof()` podaje typ używany przez R.
+
+```{r typy}
+typeof(7)
+typeof("7")
+typeof(TRUE)
+```
+
+## Liczby całkowite i zmiennoprzecinkowe
+
+Zapis `7L` oznacza liczbę typu `integer`. Zapis `7` oznacza liczbę typu `double`. Oba obiekty mają tę samą wartość.
+
+```{r liczby-calkowite}
+typeof(7L)
+typeof(7)
+7L == 7
+```
+
+## Zmiana typu wektora
+
+Sekwencja `1:5` składa się z liczb całkowitych. Funkcja `as.double()` przekształca wszystkie jej elementy w liczby zmiennoprzecinkowe.
+
+```{r konwersja-sekwencji}
+numery <- 1:5
+typeof(numery)
+typeof(as.double(numery))
+```
+
+## Tekst i identyfikatory próbek
+
+Cudzysłów pozwala zachować dokładny zapis identyfikatora. Po zamianie na liczbę etykiety `"007"` i `"7"` dają tę samą wartość.
+
+```{r etykiety-probek}
+etykiety <- c("007", "7")
+etykiety
+as.integer(etykiety)
+```
+
+## Wspólny typ elementów wektora
+
+Dodanie napisu `"brak"` zmienia cały wektor liczbowy na tekstowy. Symbol `NA` pozwala oznaczyć brak pomiaru i zachować liczbowy typ wektora.
+
+```{r konwersja}
+c(4, "brak", 9)
+c(4, NA, 9)
+```
+
+
+## Wartości logiczne w obliczeniach
+
+Porównanie z progiem daje jedną odpowiedź dla każdego pomiaru. Przy zamianie na liczby całkowite `FALSE` przyjmuje wartość 0, a `TRUE` wartość 1. Stąd suma odpowiedzi daje liczbę przekroczeń.
+
+```{r logiczne-na-liczby}
+ponad_prog <- c(4, 7, 9) > 5
+as.integer(ponad_prog)
+sum(ponad_prog)
+```
+
+# Częste problemy
+
+## Odejmowanie wektorów o różnej kolejności próbek
+
+R odejmuje elementy według pozycji. Jeśli drugi pomiar zaczyna się od B, pierwsza różnica w poniższym zapisie porównuje B z A.
+
+```{r parowanie}
+pierwszy <- c(A = 4, B = 7)
+powtorka <- c(B = 100, A = 0)
+powtorka - pierwszy
+```
+
+## Dopasowanie pomiarów według nazw
+
+Wyrażenie `powtorka[names(pierwszy)]` ustawia powtórne pomiary w kolejności pierwszej serii. Teraz dla A obliczamy 0 − 4, a dla B obliczamy 100 − 7.
+
+```{r poprawna-kolejnosc}
+names(pierwszy)
+powtorka[names(pierwszy)] - pierwszy
+```
+
+## Błąd przy dodawaniu tekstu do liczby
+
+Zapis `"7"` ma typ znakowy. Próba wykonania `"7" + 1` kończy się błędem. Jeśli tekst zawiera pomiar, można go zamienić na liczbę przed dodawaniem.
+
+```{r tekst-na-liczbe}
+odczyt <- "7"
+typeof(odczyt)
+as.numeric(odczyt) + 1
+```
+
+## Ostrzeżenie podczas konwersji
+
+Jeśli wśród odczytów pojawi się napis `"brak"`, funkcja `as.numeric()` zwróci wektor i zgłosi ostrzeżenie. W miejscu tego napisu pojawi się `NA`.
+
+```{r brak-przy-konwersji, warning=TRUE}
+odczyty <- c("4", "brak", "9")
+as.numeric(odczyty)
+```
+
+## Powtarzanie krótszego wektora
+
+Przy mnożeniu czterech wartości przez dwa mnożniki R używa ich kolejno: 1, 10, 1, 10. Długość 4 jest wielokrotnością 2, więc obliczenie przebiega bez ostrzeżenia.
+
+```{r powtarzanie-mnoznikow}
+c(2, 3, 4, 5) * c(1, 10)
+```
+
+## Dokładność liczb zmiennoprzecinkowych
+
+R przechowuje liczby zmiennoprzecinkowe w zapisie binarnym. Wartości 0,1 i 0,2 mają w nim reprezentację przybliżoną. Do porównania wyników obliczeń z uwzględnieniem niewielkiej różnicy służy `all.equal()`.
+
+```{r dokladnosc-porownania}
+0.1 + 0.2 == 0.3
+all.equal(0.1 + 0.2, 0.3)
+```
