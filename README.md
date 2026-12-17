@@ -5,8 +5,8 @@
 | Data | Temat spotkania | Praca domowa na ćwiczeniach | Projekt |
 |---|---|---|---|
 | 17.12.2026 | Podstawy R | — | — |
-| 21.12.2026 | Pierwsze funkcje | PD1 | — |
-| 22.12.2026 | Przetwarzanie danych | — | Projekt 1 |
+| 21.12.2026 | Pierwsze funkcje | - | — |
+| 22.12.2026 | Przetwarzanie danych | PD1 | Projekt 1 |
 | 04.01.2027 | Gramatyka grafiki | PD2 | Projekt 1 |
 | 05.01.2027 | Tworzenie wykresów | — | Projekt 1 |
 | 11.01.2027 | Prezentacja projektu 1 (wykład)/tworzenie wykresów (ćwiczenia) | — | - |

@@ -1,0 +1,37 @@
+---
+title: "Zadanie domowe 1. Translacja"
+author: "Michał Burdukiewicz"
+output: html_document
+---
+
+Poniższy wektor przedstawia nić kodującą DNA zapisaną w kierunku 5′ - 3′. Każdy element wektora odpowiada jednemu nukleotydowi.
+
+```{r}
+dna <- c("A", "T", "G", "A", "T", "T", "T",
+         "G", "T", "C", "A", "T", "G", "C",
+         "T", "C", "T", "T", "T", "A", "A")
+```
+
+Przyjmij, że analizowana sekwencja rozpoczyna się od kodonu START, a do jej translacji stosujemy standardowy kod genetyczny.
+
+Przygotuj jeden skrypt w podstawowym R, starając się nie wykorzystywać dodatkowych pakietów. Postaraj się samodzielnie zapisać kolejne kroki analizy, korzystając z operacji na wektorach i indeksowania poznanych na zajęciach. Możesz pisać komentarze w kodzie wykorzystując znak `#`.
+
+## Zadania
+
+1. Oblicz długość sekwencji DNA.
+2. Sprawdź za pomocą odpowiedniego wyrażenia logicznego, czy długość sekwencji jest podzielna przez trzy.
+3. Oblicz liczbę wystąpień każdego z czterech nukleotydów.
+4. Oblicz procentową zawartość każdego nukleotydu. Wyniki przedstaw w postaci nazwanego wektora.
+5. Oblicz procentową zawartość guaniny i cytozyny.
+6. Utwórz trzy wektory. W pierwszym zapisz pozycje pierwszych nukleotydów kolejnych kodonów, w drugim – drugich, a w trzecim – trzecich.
+7. Utwórz wektor, którego każdy element jest pojedynczym kodonem (z zachowaniem ramki odczytu sekwencji podanej w zadaniu). Możesz użyć funkcji `paste` lub `paste0`.
+8. Za pomocą standardowego kodu genetycznego, przeprowadź translację sekwencji nukleotydowej na aminokwasową.
+9. Połącz wszystkie aminokwasy w jeden ciąg znaków.
+10. Oblicz długość otrzymanego peptydu.
+
+## Punktacja
+
+Za pracę domową możesz uzyskać **5 punktów**.
+
+- **1 punkt** za poprawne rozwiązanie wszystkich 10 zadań.
+- **4 punkty** za odpowiedzi ustne dotyczące skryptu i uzyskanych wyników. Każda poprawna odpowiedź jest warta **1 punkt**. Prezentacji rozwiązania odbędzie się 22.12.2026.
