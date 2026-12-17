@@ -1,0 +1,25 @@
+---
+title: "Lista zadań 1"
+author: "Michał Burdukiewicz"
+output: html_document
+---
+
+1. Stwórz wektor liczb całkowitych od 1 do 10 i przekształć go w wektor liczb zmiennoprzecinkowych. Następnie oblicz średnią tych liczb, nie(!) używając gotowej funkcji `mean()`.
+
+1. Stwórz wektor znaków zawierający nazwy trzech Twoich ulubionych zespołów lub muzyków. Następnie użyj funkcji `paste()` lub `paste0()`, aby połączyć te nazwy w jeden ciąg znaków, dodając między nimi kreski myślnikowe. Na przykład, jeśli twoje ulubione zespoły to "Led Zeppelin", "Queen" i "The Rolling Stones", twój wynikowy ciąg znaków powinien wyglądać mniej więcej tak: "Led Zeppelin - Queen - The Rolling Stones".
+
+1. Zdefiniuj zmienną x jako 3 i zmienną y jako 0. Następnie użyj operatorów logicznych, aby sprawdzić, czy x jest większe od y, x jest równe y, oraz czy x jest mniejsze od y. Wyświetl wyniki tych porównań.
+
+1. Zdefiniuj wektor liczb od 1 do 40. Które liczby z tego wektora są podzielne przez 6 i przez 9?
+
+1. Stwórz wektor liczb całkowitych od 1 do 10 (włącznie) i przypisz go do zmiennej o nazwie wektor1.
+
+1. Zmień piąty element wektora wektor1 na wartość 100. Wyświetl zmieniony wektor.
+
+1. Stwórz dwa wektory o nazwach a i b. Wektor a powinien zawierać liczby całkowite od 1 do 5, a wektor b co drugą od 6 do 14. Następnie stwórz nowy wektor c, który będzie sumą wektorów a i b. Wyświetl wektor c.
+
+1. Stwórz wektor c("a", "b", "c", NA). Co powiesz na temat typów danych w tym wektorze?
+
+1. Stwórz wektor liczb od 1 do 3 i wektor liter "A", "B". Następnie dodaj oba wektory razem. Co się stanie, i dlaczego?
+
+1. Stwórz wektor z liczbami całkowitymi od 1 do 13. Następnie stwórz drugi wektor zawierający wartości logiczne, które wskazują, które elementy wektora pierwotnego są większe niż 10. Wyfiltruj tylko te elementy, które spełniają warunek, i wyświetl je.
