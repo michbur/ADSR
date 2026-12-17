@@ -40,3 +40,6 @@ Suma punktów z czterech prac domowych pozwala wystawić ocenę z ćwiczeń. Ta 
 | 12–13 | 3,0 — dst |
 | 0–11 | 2,0 — ndst |
 
+### Kontakt
+
+michalburdukiewicz@gmail.com
