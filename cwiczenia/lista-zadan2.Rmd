@@ -1,0 +1,23 @@
+---
+title: "Lista zadań 2"
+author: "Michał Burdukiewicz"
+output: html_document
+---
+
+1. Napisz funkcję `polacz_liste(lista)`, która przyjmuje listę wektorów i łączy je w jeden wspólny wektor.
+
+1. Stwórz funkcję `odwroc_liste(lista)`, która odwraca kolejność elementów w liście.
+
+1. Zaimplementuj funkcję `poziomy_listy(lista)`, która oblicza głębokość zagnieżdżonych list, czyli ile poziomów zagnieżdżenia ma lista.
+
+1. Napisz funkcję splaszcz_liste(lista), która konwertuje zagnieżdżoną listę na spłaszczoną listę, usuwając zagnieżdżenie i tworząc jednowymiarową listę.
+
+1. Stwórz funkcję `wystapienia(lista, element)`, która znajduje wszystkie wystąpienia określonego elementu w zagnieżdżonej liście i zwraca ich indeksy.
+
+1. Napisz funkcję `rekurencyjna_silnia(a)`, która rekurencyjnie oblicza silnię liczby całkowitej. Funkcja powinna przyjmować jako argument liczbę całkowitą n i zwracać wartość silni.
+
+1. Napisz funkcję `LCS(a, b)`, która przyjmuje dwa ciągi znaków i zwraca najdłuższy wspólny podciąg (LCS) tych ciągów. LCS to ciąg znaków, który występuje zarówno w pierwszym, jak i drugim ciągu, oraz jest najdłuższym spośród wszystkich wspólnych podciągów.
+
+1. Napisz funkcję `wynik_logiczny(wyrazenie)`, która przyjmuje wyrażenie logiczne w postaci ciągu znaków, analizuje je i zwraca wynik logiczny. Na przykład, funkcja powinna obsługiwać wyrażenia typu "!(TRUE & FALSE) | (TRUE & FALSE)" i zwracać prawdę (TRUE).
+
+1. Napisz funkcję `permutacje(wektor)`, która generuje wszystkie permutacje danej listy lub wektora. Permutacja to każda możliwa kolejność elementów w danej kolekcji. Na przykład, dla wektora c(1, 2, 3) funkcja powinna generować permutacje (1, 2, 3), (1, 3, 2), (2, 1, 3), itp.
