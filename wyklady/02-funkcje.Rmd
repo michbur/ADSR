@@ -1,0 +1,2204 @@
+---
+title: "Pierwsze funkcje"
+subtitle: "Analiza danych w środowisku R"
+author: "Michał Burdukiewicz"
+date: "21 grudnia 2026"
+lang: pl
+output:
+  ioslides_presentation:
+    widescreen: true
+    self_contained: true
+---
+
+<style>
+slides > slide {
+  font-family: 'Montserrat', sans-serif;
+}
+
+slides > slide > hgroup + article {
+  margin-top: 28px;
+  max-height: 510px;
+  overflow-y: auto;
+  padding-right: 10px;
+}
+
+article pre {
+  left: 0;
+  width: 100%;
+  padding: 9px 16px;
+  line-height: 1.24;
+  margin-bottom: 12px;
+}
+
+article table td, article table th {
+  padding: 8px 12px;
+}
+
+details {
+  margin: .35em 0;
+}
+
+details > summary {
+  font-size: 50%;
+  color: #155878; cursor: pointer;
+}
+
+details pre {
+  margin: .3em 0;
+}
+
+</style>
+
+```{r ustawienia, include=FALSE, purl=FALSE}
+knitr::opts_chunk$set(collapse = FALSE, error = FALSE,
+                      results = "hold", comment = NA)
+knitr::knit_hooks$set(output = function(x, options) {
+  wynik <- htmltools::htmlEscape(trimws(x, which = "right"))
+  paste0("\n\n<details><summary>Pokaż wynik</summary><pre>",
+         wynik, "</pre></details>\n\n")
+})
+```
+
+# Listy
+
+## Karta pacjenta
+
+| Element | Dane przykładowego pacjenta |
+|---|---|
+| Identyfikator | P001 |
+| Leki | metformina, ramipryl |
+| Glukoza (mg/dl) | 98, 105, brak wyniku, 101 |
+| Cholesterol całkowity (mg/dl) | 180, 195, 190 |
+| Obecność na wizytach | tak, tak, nie, tak, brak informacji |
+
+Ważne: poszczególne wektory różnią się długością.
+
+## Od karty do raportu
+
+| Dane wejściowe | Informacja w raporcie |
+|---|---|
+| Leki | Jeden napis z nazwami wszystkich użytych leków oddzielonych przecinkiem |
+| Glukoza (mg/dl) | Średnia z dostępnych wyników (z dokładnością do jednego miejsca po przecinku) |
+| Obecność na wizytach | Liczba potwierdzonych wizyt |
+
+
+## Lista
+
+Elementy listy mogą mieć różne typy i długości. Każde pole karty zapisujemy jako osobny element listy.
+
+```{r karta}
+pacjent <- list(
+  id = "P001",
+  leki = c("metformina", "ramipryl"),
+  glukoza = c(98, 105, NA, 101),
+  cholesterol = c(180, 195, 190),
+  wizyty = c(TRUE, TRUE, FALSE, TRUE, NA)
+)
+
+pacjent
+```
+
+## Struktura listy
+
+Funkcja `str()` pokazuje nazwy, typy i długości poszczególnych elementów.
+
+```{r struktura}
+str(pacjent)
+```
+
+## Pojedyncze i podwójne nawiasy
+
+```{r}
+typeof(pacjent["glukoza"])
+```
+
+```{r}
+typeof(pacjent[["glukoza"]])
+```
+
+## Pojedyncze i podwójne nawiasy
+
+```{r}
+typeof(pacjent["glukoza"])
+```
+
+```{r}
+typeof(pacjent[["glukoza"]])
+```
+
+
+`pacjent["glukoza"]` zwraca listę z jednym elementem. 
+
+`pacjent[["glukoza"]]` zwraca element listy. 
+
+
+## Wybór części listy
+
+Pojedyncze nawiasy kwadratowe pozwalają wybrać więcej niż jeden element.
+
+```{r podlista}
+badania <- pacjent[c("glukoza", "cholesterol")]
+badania
+```
+
+```{r}
+str(badania)
+```
+
+## Dostęp do wartości elementu
+
+Podwójne nawiasy kwadratowe pozwalają pobrać element według numeru lub nazwy. Operator `$` daje dostęp do pola o podanej nazwie.
+
+```{r pole}
+pacjent[[3]]
+pacjent[["glukoza"]]
+pacjent$glukoza
+```
+
+
+## Łańcuchowanie wyboru elementów
+
+```{r drugie-badanie}
+seria <- pacjent[["glukoza"]]
+seria[2]
+```
+
+Pierwszy krok wybiera badanie, drugi wybiera pojedynczy wynik.
+
+```{r}
+pacjent[["glukoza"]][2]
+```
+
+
+## Nazwa elementu jako zmienna
+
+Wartością obiektu `pole` jest nazwa wybranego badania. Zapis `pacjent[[pole]]` wykorzystuje tę wartość do odczytania wyników.
+
+```{r nazwa-pola}
+pole <- "cholesterol"
+pacjent[[pole]]
+pacjent[[pole]][2]
+```
+
+
+## Skrócona nazwa pola
+
+```{r}
+pacjent$gluk
+```
+
+```{r}
+pacjent[["gluk"]]
+```
+
+Operator `$` może dopasować jednoznaczny początek nazwy. `[[` domyślnie wymaga pełnej nazwy.
+
+## Skrócona nazwa pola
+
+```{r}
+pacjent$gluk
+```
+
+```{r}
+pacjent[["gluk"]]
+```
+
+
+Operator `$` może dopasować jednoznaczny początek nazwy. `[[` domyślnie wymaga pełnej nazwy.
+
+```{r}
+pacjent[["gluk", exact = FALSE]]
+```
+
+
+## Niejednoznaczne odwołania
+
+```{r krok-2}
+rozszerzona <- pacjent
+rozszerzona$glukometr <- "A"
+rozszerzona$gluk
+```
+
+Po dodaniu elementu `glukometr` skrót `gluk` stał się niejednoznaczny. 
+
+```{r}
+rozszerzona[["glukoza"]]
+```
+
+
+## Brak pola i brak pomiaru
+
+```{r}
+is.null(pacjent[["stan"]])
+```
+
+W liście brakuje całego elementu `stan`. 
+
+```{r}
+is.na(pacjent[["stan"]])
+```
+
+Brak elementu nie może stworzyć wartości nieoznaczonej, ponieważ element `NULL` nie istnieje, więc nie może być ani oznaczony ani nieoznaczony.
+
+## Długości wszystkich pól
+
+```{r wszystkie-dlugosci}
+length(pacjent)
+lengths(pacjent)
+```
+
+`lengths()` podaje długość każdego elementu z osobna. Wlicza też pozycje z brakującymi wartościami.
+
+## Zmiana wartości elementów
+
+```{r korekta}
+kopia <- pacjent
+kopia$glukoza[3] <- 99
+kopia$glukoza
+```
+
+```{r}
+pacjent$glukoza
+```
+
+
+## Dodawanie i usuwanie elementu
+
+```{r dodanie}
+kopia[["uwagi"]] <- "Uzupełniono trzeci wynik"
+names(kopia)
+```
+
+
+```{r}
+kopia[["uwagi"]] <- NULL
+names(kopia)
+```
+
+
+Przypisanie `NULL` przez `[[` usuwa element listy.
+
+## Lista list
+
+```{r zagniezdzenie}
+dokument <- list(wyniki1 = badania, wyniki2 = badania)
+names(dokument)
+```
+
+Polecenie `list` tworzy listę z podanych elementów.
+
+## Łączenie list
+
+```{r laczenie}
+polaczone <- c(badania, badania)
+names(polaczone)
+```
+
+Po połączeniu list, elementy znajdują się na tym samym poziomie.
+
+# Funkcje
+
+## Od karty do raportu
+
+| Dane wejściowe | Informacja w raporcie |
+|---|---|
+| Leki | Jeden napis z nazwami wszystkich użytych leków oddzielonych przecinkiem |
+| Glukoza (mg/dl) | Średnia z dostępnych wyników (z dokładnością do jednego miejsca po przecinku) |
+| Obecność na wizytach | Liczba potwierdzonych wizyt |
+
+## Średnie z kolejnych pomiarów
+
+Dla obu badań pomijamy braki i zaokrąglamy średnią do jednego miejsca po przecinku.
+
+```{r dwie-srednie}
+round(mean(pacjent$glukoza, na.rm = TRUE), 1)
+round(mean(pacjent$cholesterol, na.rm = TRUE), 1)
+```
+
+## Wspólne kroki obliczeń
+
+```{r rozpisanie}
+x <- pacjent$glukoza
+wynik <- mean(x, na.rm = TRUE)
+round(wynik, 1)
+```
+
+Wystarczy podmienić zawartość `x`, aby obliczyć średnią dla cholesterolu. W definicji funkcji `x` będzie argumentem.
+
+## Definicja funkcji
+
+`function` rozpoczyna definicję. W nawiasach okrągłych zapisujemy argumenty, a w klamrach ciało funkcji.
+
+```{r definicja}
+srednia_pomiarow <- function(x) {
+  wynik <- mean(x, na.rm = TRUE)
+  round(wynik, 1)
+}
+```
+
+Obliczenia rozpoczynają się przy wywołaniu funkcji.
+
+## Wywołanie funkcji
+
+W pierwszym wywołaniu argument `x` przyjmuje wyniki pomiarów glukozy, w drugim wyniki pomiarów cholesterolu.
+
+```{r wywolanie}
+srednia_pomiarow(x = pacjent$glukoza)
+srednia_pomiarow(x = pacjent$cholesterol)
+```
+
+## Definicja a wywołanie funkcji
+
+```{r nazwa-funkcji}
+srednia_pomiarow
+```
+
+Sama nazwa pozwala obejrzeć definicję. Dodanie nawiasów i argumentu uruchamia obliczenia.
+
+## Wartość zwracana
+
+Domyślnie funkcja zwraca wartość ostatniego wykonanego wyrażenia. Wynik można zapisać pod nową nazwą.
+
+```{r zwracanie}
+glukoza_srednia <- srednia_pomiarow(pacjent$glukoza)
+glukoza_srednia
+```
+
+## Znaczenie ostatniej linii
+
+```{r ostatnia-linia}
+opis_serii <- function(x) {
+  mean(x, na.rm = TRUE)
+  length(x)
+}
+
+opis_serii(pacjent$glukoza)
+```
+
+Średnia została obliczona. Wartością całego wywołania jest długość wektora, ponieważ to ona powstaje w ostatnim kroku.
+
+## Wyświetlanie i zwracanie
+
+```{r wydruk}
+pokaz_serie <- function(x) {
+  print(length(x))
+  mean(x, na.rm = TRUE)
+}
+
+zapis <- pokaz_serie(pacjent$glukoza)
+```
+
+```{r}
+zapis
+```
+
+
+`print()` wyświetla 4 w trakcie działania funkcji. Do obiektu `zapis` trafia średnia.
+
+## Jawne zwracanie wartości
+
+`return()` kończy bieżące wywołanie funkcji i przekazuje wynik do miejsca wywołania.
+
+```{r jawny-zwrot}
+liczba_wpisow <- function(x) {
+  dostepne <- !is.na(x)
+  return(sum(dostepne))
+}
+
+liczba_wpisow(pacjent$glukoza)
+```
+
+## Drugi argument
+
+Dokładność zaokrąglenia można ustalić osobno dla każdego wywołania.
+
+```{r dwa-argumenty}
+srednia_pomiarow <- function(x, miejsca) {
+  wynik <- mean(x, na.rm = TRUE)
+  round(wynik, digits = miejsca)
+}
+
+srednia_pomiarow(pacjent$glukoza, 2)
+```
+
+## Brak wymaganego argumentu
+
+```r
+srednia_pomiarow(pacjent$glukoza)
+```
+
+Zawsze konieczne jest podanie wprost wartości każdego argumentu, który nie ma zadeklarowanej wartości domyślnej. 
+
+```{r wymagany}
+srednia_pomiarow(pacjent$glukoza, 1)
+```
+
+## Dopasowanie argumentów
+
+Podawanie argumentów w takiej kolejności jak przy definiowaniu funkcji pozwala na krótsze wywołania.
+
+```{r dopasowanie}
+srednia_pomiarow(pacjent$glukoza, 2)
+srednia_pomiarow(miejsca = 2, x = pacjent$glukoza)
+```
+
+## Wartość domyślna
+
+Jeżeli wywołanie pomija argument `miejsca`, funkcja korzysta z wartości zapisanej w definicji.
+
+```{r domyslne}
+srednia_pomiarow <- function(x, miejsca = 1) {
+  wynik <- mean(x, na.rm = TRUE)
+  round(wynik, digits = miejsca)
+}
+
+srednia_pomiarow(pacjent$glukoza)
+srednia_pomiarow(pacjent$glukoza, miejsca = 0)
+```
+
+
+
+## Łączenie napisów
+
+```{r zespoly}
+zespoly <- c("Led Zeppelin", "Queen", "The Rolling Stones")
+paste(zespoly, collapse = " - ")
+```
+
+Na pierwszych ćwiczeniach trzy nazwy zespołów znajdowały się w jednym wektorze. Argument `collapse` określał, co wstawić między kolejne nazwy.
+
+## Łączenie napisów
+
+```{r zespoly-osobno}
+paste("Led Zeppelin", "Queen", "The Rolling Stones",
+      sep = " - ")
+```
+
+Ten sam wynik można uzyskać, podając każdą nazwę jako osobny argument. Wtedy separatorem steruje `sep`.
+
+## Argumenty funkcji paste()
+
+```{r argumenty-paste}
+args(paste)
+```
+
+`args()` pokazuje argumenty funkcji i ich wartości domyślne. Widoczne na końcu `NULL` zastępuje ciało funkcji.
+
+W miejscu `...` można podać różną liczbę obiektów do połączenia.
+
+## Elipsa (...)
+
+```{r ile-argumentow}
+paste("Queen")
+paste("Queen", "Led Zeppelin", sep = " - ")
+paste("Queen", "Led Zeppelin", "ABBA", sep = " - ")
+```
+
+Do `...` trafiają kolejno jeden, dwa i trzy napisy. W dwóch ostatnich wywołaniach `sep` ma tę samą wartość.
+
+## Nazwa argumentu po trzech kropkach
+
+```{r po-kropkach}
+paste("Queen", "ABBA", " - ")
+paste("Queen", "ABBA", sep = " - ")
+```
+
+W pierwszym wywołaniu `" - "` jest trzecim napisem. Argumenty zapisane w definicji po `...` podajemy z pełną nazwą.
+
+## Trzy kropki we własnej funkcji
+
+```{r wlasne-kropki}
+polacz <- function(...) {
+  paste(...)
+}
+
+polacz("Queen", "ABBA")
+polacz("Queen", "ABBA", sep = ", ")
+```
+
+Elipsa pozwala przekazywać dalej dowolne argumenty akceptowane przez funkcję.
+
+## sep i collapse
+
+```{r}
+paste("a", "b", c("c", "d"), sep = "")
+```
+
+
+```{r}
+paste("a", "b", c("c", "d"), sep = "", collapse = "+")
+```
+
+## Łączenie elementów wektora
+
+```{r tekst}
+polacz_nazwy <- function(x, separator = " ") {
+  paste(x, collapse = separator)
+}
+
+polacz_nazwy(zespoly, separator = ", ")
+polacz_nazwy(pacjent$leki)
+```
+
+
+## Przekazywanie dodatkowych argumentów
+
+```{r trzy-kropki}
+srednia_z_opcjami <- function(x, ...) {
+  mean(x, ...)
+}
+
+srednia_z_opcjami(pacjent$glukoza)
+srednia_z_opcjami(pacjent$glukoza, na.rm = TRUE)
+```
+
+`pacjent$glukoza` trafia do `x`. W drugim wywołaniu przez `...` do funkcji `mean()` trafia również `na.rm = TRUE`.
+
+## Dwa argumenty przekazane przez trzy kropki
+
+```{r trim}
+seria_testowa <- c(90, 98, 100, NA, 102, 160)
+srednia_z_opcjami(seria_testowa, na.rm = TRUE)
+srednia_z_opcjami(seria_testowa, na.rm = TRUE, trim = 0.2)
+```
+
+Po pominięciu `NA` pozostaje pięć liczb. `trim = 0.2` usuwa po 20% wyników z obu końców uporządkowanej serii. Średnia powstaje z 98, 100 i 102.
+
+## Informacja o wizytach
+
+`TRUE` oznacza odbytą wizytę, `FALSE` nieobecność, a `NA` brak informacji. Suma znanych wartości logicznych daje liczbę potwierdzonych wizyt.
+
+```{r wizyty}
+liczba_wizyt <- function(x) {
+  sum(x, na.rm = TRUE)
+}
+
+liczba_wizyt(pacjent$wizyty)
+```
+
+## Liczba terminów, wpisów i obecności
+
+```{r trzy-liczby}
+w <- pacjent$wizyty
+c(terminy = length(w),
+  znany_status = liczba_wpisow(w),
+  obecnosci = liczba_wizyt(w))
+```
+
+`liczba_wpisow()` liczy wszystkie dostępne wpisy. Dla wektora logicznego uwzględnia zarówno obecność, jak i nieobecność.
+
+## Kilka wyników jednej funkcji
+
+Lista pozwala zwrócić razem nazwę badania, liczbę dostępnych wyników i średnią.
+
+```{r opis-badania}
+opisz_badanie <- function(nazwa, x) {
+  list(
+    badanie = nazwa,
+    n = liczba_wpisow(x),
+    srednia = srednia_pomiarow(x)
+  )
+}
+```
+
+## Dostęp do wyniku funkcji
+
+```{r wynik-badania}
+opis <- opisz_badanie("glukoza", pacjent$glukoza)
+str(opis)
+opis$srednia
+```
+
+`opis$n` to liczba pomiarów użytych do obliczenia średniej.
+
+## Funkcja jako element listy
+
+```{r funkcje-w-liscie}
+operacje <- list(
+  srednia = srednia_pomiarow,
+  liczba = liczba_wpisow
+)
+operacje$liczba(pacjent$glukoza)
+operacje$srednia(pacjent$glukoza)
+```
+
+Elementem listy może być także funkcja. Po pobraniu jej przez `$` podajemy argument w nawiasach.
+
+## Zmienna lokalna w dwóch wywołaniach
+
+W definicji `srednia_pomiarow()` pojawia się obiekt `wynik`. Dwa wywołania tej funkcji obliczają dwie różne średnie.
+
+```{r dwie-wartosci}
+a <- srednia_pomiarow(pacjent$glukoza)
+b <- srednia_pomiarow(pacjent$cholesterol)
+c(a, b)
+```
+
+Każde wywołanie tworzy własną zmienną `wynik`. Poza funkcją zapisujemy obie średnie jako `a` i `b`.
+
+# Środowiska
+
+## Środowisko globalne
+
+**Środowisko** przechowuje powiązania nazw z obiektami.
+
+Obiekty tworzone bezpośrednio w konsoli trafiają domyślnie do środowiska globalnego. W RStudio ich nazwy widać w zakładce **Environment**.
+
+```{r globalne}
+wynik <- 1000
+wynik
+```
+
+## Zmienna lokalna
+
+Każde wywołanie funkcji tworzy własne środowisko. Przypisanie do `wynik` wewnątrz funkcji tworzy w nim lokalną zmienną.
+
+```{r lokalne}
+srednia_pomiarow(pacjent$glukoza)
+wynik
+```
+
+W środowisku globalnym `wynik` nadal ma wartość 1000.
+
+## Argument o tej samej nazwie
+
+```{r przesloniecie}
+x <- 500
+podwoj <- function(x) {
+  x * 2
+}
+
+podwoj(7)
+x
+```
+
+W czasie wywołania nazwa `x` wewnątrz funkcji odnosi się do argumentu 7. Poza funkcją `x` nadal oznacza 500.
+
+## Modyfikacja wektora wewnątrz funkcji
+
+```{r kopia-lokalna}
+uzupelnij <- function(x, wartosc) {
+  x[is.na(x)] <- wartosc
+  x
+}
+
+uzupelnij(pacjent$glukoza, 99)
+pacjent$glukoza
+```
+
+Funkcja zwraca wektor z uzupełnionym wpisem. Oryginał w karcie nadal zawiera brak.
+
+## Zachowanie zmodyfikowanego wyniku
+
+```{r zapis-kopii}
+karta_po_zmianie <- pacjent
+karta_po_zmianie$glukoza <- uzupelnij(pacjent$glukoza, 99)
+karta_po_zmianie$glukoza
+```
+
+Przypisanie po lewej stronie wskazuje dokładnie, w której karcie ma znaleźć się uzupełniony wektor.
+
+## Nazwa spoza funkcji
+
+W definicji brakuje lokalnego przypisania do `cyfra`. R szuka tej nazwy w środowisku, w którym powstała funkcja, a jeśli nie znajdzie, to w środowisko nadrzędnym.
+
+```{r zewnetrzna}
+cyfra <- 1
+formatuj_srednia <- function(x) {
+  round(mean(x, na.rm = TRUE), cyfra)
+}
+
+formatuj_srednia(pacjent$glukoza)
+```
+
+## Zależność od stanu sesji
+
+Zmiana globalnej wartości `cyfra` wpływa na wynik tego samego wywołania.
+
+```{r stan}
+cyfra <- 0
+formatuj_srednia(pacjent$glukoza)
+```
+
+```{r}
+cyfra <- 2
+formatuj_srednia(pacjent$glukoza)
+```
+
+
+## Miejsce zdefiniowania funkcji
+
+```{r otoczenie}
+identical(environment(formatuj_srednia), environment())
+```
+
+`environment()` wskazuje środowisko, w którym zdefiniowano funkcję. Przy pracy w konsoli jest nim środowisko globalne. Funkcja korzysta z niego przy wyszukiwaniu nazwy `cyfry`.
+
+## Leksykalny zakres nazw
+
+Funkcja `formatuj_srednia()` powstała w środowisku globalnym. Stamtąd pobiera wartość 2. Lokalna wartość 0 należy do wywołania `raport()`.
+
+```{r leksykalne}
+raport <- function(x) {
+  cyfra <- 9999
+  formatuj_srednia(x)
+}
+
+raport(pacjent$glukoza)
+```
+
+## Jawne przekazanie argumentu
+
+Funkcja `raport_jawny()` przekazuje własną wartość `cyfra` jako argument `miejsca`.
+
+```{r jawne}
+raport_jawny <- function(x) {
+  cyfra <- 0
+  srednia_pomiarow(x, miejsca = cyfra)
+}
+
+raport_jawny(pacjent$glukoza)
+```
+
+## Funkcja zdefiniowana wewnątrz funkcji
+
+```{r wewnetrzna}
+raport_lokalny <- function(x) {
+  cyfry <- 0
+  zaokraglij <- function(y) round(y, cyfry)
+  zaokraglij(mean(x, na.rm = TRUE))
+}
+
+raport_lokalny(pacjent$glukoza)
+```
+
+Tym razem `zaokraglij()` powstała w trakcie wywołania `raport_lokalny()`. To tam znajduje lokalne `cyfry`.
+
+## Liczba miejsc po przecinku
+
+| Zapis | Wartość użyta przy zaokrągleniu |
+|---|---|
+| `formatuj_srednia(pacjent$glukoza)` | 2 ze środowiska globalnego |
+| `raport(pacjent$glukoza)` | 2 ze środowiska globalnego |
+| `raport_jawny(pacjent$glukoza)` | 0 przekazane przez argument |
+| `raport_lokalny(pacjent$glukoza)` | 0 z otoczenia funkcji wewnętrznej |
+
+Tylko `raport_jawny()` przekazuje lokalną wartość `cyfra` jako argument `miejsca`.
+
+## Leniwa ewaluacja argumentów
+
+R oblicza wartość argumentu dopiero wtedy, gdy jest ona potrzebna. Funkcja korzysta tylko z pierwszego argumentu, więc drugie wyrażenie pozostaje niewykonane.
+
+```{r leniwa}
+pierwsze_pole <- function(x, y) {
+  x
+}
+
+pierwsze_pole(pacjent$id, sqrt(-1))
+```
+
+## Domyślna wartość zależna od danych
+
+```{r domyslny-indeks}
+odczyt <- function(x, pozycja = length(x)) {
+  x[pozycja]
+}
+
+odczyt(pacjent$glukoza)
+odczyt(pacjent$glukoza, pozycja = 2)
+```
+
+Wartość domyślna zależy od długości wektora przekazanego w danym wywołaniu.
+
+## Ostatni wpis i ostatni znany wynik
+
+```{r ostatni-znany}
+seria_z_brakiem <- c(98, 105, NA)
+odczyt(seria_z_brakiem)
+odczyt(seria_z_brakiem[!is.na(seria_z_brakiem)])
+```
+
+W drugim wywołaniu długość jest obliczana dopiero po odrzuceniu braków.
+
+## Dwa znaczenia zera
+
+```{r bez-wpisow}
+brak_wizyt <- c(NA, NA)
+liczba_wizyt(brak_wizyt)
+liczba_wizyt(c(FALSE, FALSE))
+```
+
+Obie sumy wynoszą zero. W pierwszej serii brakuje informacji o obecności. W drugiej są dwie potwierdzone nieobecności. Raport powinien rozróżniać te przypadki.
+
+# Instrukcje warunkowe
+
+## Trzy rodzaje danych w jednej karcie
+
+| Zawartość pola | Funkcja | Wynik |
+|---|---|---|
+| Pomiary | `srednia_pomiarow()` | Średnia |
+| Identyfikator i nazwy leków | `polacz_nazwy()` | Jeden napis na pole |
+| Obecność na wizytach | `liczba_wizyt()` | Liczba odbytych wizyt |
+
+Wybór funkcji zależy od typu wektora.
+
+## Sprawdzanie typu
+
+Każdy z poniższych testów zwraca jedną wartość logiczną dla całego wektora.
+
+```{r typy-pol}
+is.numeric(pacjent$glukoza)
+is.character(pacjent$leki)
+is.logical(pacjent$wizyty)
+```
+
+## Instrukcja if
+
+R wykonuje kod w klamrach, gdy warunek ma wartość `TRUE`.
+
+```{r warunek}
+x <- pacjent$glukoza
+if (is.numeric(x)) {
+  srednia_pomiarow(x)
+}
+```
+
+## Instrukcja if bez else
+
+```{r krok-3}
+x <- pacjent$leki
+rezultat <- if (is.numeric(x)) {
+  srednia_pomiarow(x)
+}
+is.null(rezultat)
+```
+
+Dla nazw leków warunek nie jest spełniony. Bez gałęzi `else` wyrażenie `if` zwraca niewidoczne `NULL`.
+
+## Instrukcja if ... else
+
+`else` określa działanie dla wartości `FALSE`.
+
+```{r alternatywa}
+if (is.numeric(x)) {
+  "seria pomiarów"
+} else {
+  "inne dane"
+}
+```
+
+## Przypisanie wyniku instrukcji if
+
+```{r krok-4}
+etykieta <- if (is.numeric(x)) {
+  "seria pomiarów"
+} else {
+  "inne dane"
+}
+paste("Zawartość pola", etykieta, sep = " – ")
+```
+
+Do zmiennej `etykieta` trafia wartość wybranej gałęzi. Wśród pozostałych danych są zarówno nazwy leków, jak i informacje o wizytach.
+
+## Kolejne warunki w else if
+
+R sprawdza warunki po kolei i wykonuje pierwszą pasującą gałąź.
+
+```{r typ-pola}
+typ_pola <- function(x) {
+  if (is.numeric(x)) {
+    "pomiar"
+  } else if (is.character(x)) {
+    "tekst"
+  } else {
+    "inny typ"
+  }
+}
+typ_pola(pacjent$leki)
+```
+
+## Cztery odpowiedzi w jednym warunku
+
+```{r krok-5}
+brak <- is.na(pacjent$glukoza)
+brak
+length(brak)
+```
+
+`if (brak)` kończy się błędem. Wektor zawiera cztery odpowiedzi, a od jednej decyzji zależy wykonanie całego bloku.
+
+## Jeden warunek dla całego wektora
+
+`if` wymaga jednej wartości `TRUE` lub `FALSE`. Funkcja `any()` sprawdza, czy choć jedna pozycja spełnia warunek. Funkcja `all()` sprawdza wszystkie pozycje.
+
+```{r braki}
+is.na(pacjent$glukoza)
+any(is.na(pacjent$glukoza))
+all(is.na(pacjent$glukoza))
+```
+
+## Kompletność wektora
+
+```{r krok-6}
+kompletnosc <- function(x) {
+  if (length(x) == 0) return("puste pole")
+  if (all(is.na(x))) return("brak wyników")
+  if (any(is.na(x))) return("część wyników")
+  "komplet"
+}
+```
+
+Wektor z samymi brakami spełnia oba testy dotyczące `NA`. Dlatego bardziej szczegółowy warunek występuje wcześniej.
+
+## Cztery przypadki kontrolne
+
+```{r krok-7}
+kompletnosc(numeric(0))
+kompletnosc(c(NA_real_, NA_real_))
+kompletnosc(pacjent$glukoza)
+kompletnosc(pacjent$cholesterol)
+```
+
+Puste pole ma długość zero. W drugim przypadku są dwa miejsca na wyniki i oba pozostają niewypełnione.
+
+## Pusty wektor w all() i any()
+
+```{r krok-8}
+pusty <- numeric(0)
+all(is.na(pusty))
+any(is.na(pusty))
+```
+
+W pustym wektorze żaden element nie narusza warunku `all()`. Żaden też nie spełnia warunku `any()`. Osobny test długości pozwala rozpoznać ten przypadek.
+
+## Brak informacji w warunku
+
+Przy braku potwierdzonej wizyty jeden nieznany wpis wystarcza, aby wynik `any()` był nieznany. Argument `na.rm = TRUE` ogranicza obliczenie do znanych wpisów.
+
+```{r warunek-na}
+obecnosc <- c(FALSE, NA)
+any(obecnosc)
+any(obecnosc, na.rm = TRUE)
+```
+
+## Trzy możliwe opisy wizyty
+
+```{r krok-10}
+status <- function(wizyta) {
+  if (is.na(wizyta)) return("brak wpisu")
+  if (wizyta) return("obecność")
+  "nieobecność"
+}
+status(pacjent$wizyty[5])
+```
+
+Funkcja przyjmuje informację o jednej wizycie. Wczesny powrót zabezpiecza drugi warunek przed wartością `NA`.
+
+## Wynik znany mimo braku danych
+
+```{r krok-11}
+c(TRUE & NA, FALSE & NA)
+c(TRUE | NA, FALSE | NA)
+```
+
+Do rozstrzygnięcia koniunkcji wystarczy jedna wartość `FALSE`. Dla alternatywy wystarczy jedna wartość `TRUE`.
+
+## Operatory wektorowe
+
+`&` i `|` łączą odpowiedzi na odpowiadających sobie pozycjach dwóch wektorów.
+
+```{r wektorowo}
+x <- pacjent$glukoza
+!is.na(x) & x > 100
+is.na(x) | x <= 100
+```
+
+## Wybór wyników na podstawie dwóch warunków
+
+```{r krok-12}
+wybrane <- !is.na(x) & x > 100
+x[wybrane]
+x[x > 100]
+```
+
+Granica 100 służy wyłącznie do przykładowego filtrowania. W drugim zapisie nieznany wynik porównania pozostawia w wektorze dodatkowe `NA`.
+
+## Operatory dla pojedynczych warunków
+
+`&&` i `||` przyjmują pojedyncze wartości logiczne. R pomija drugi warunek, jeśli pierwszy rozstrzyga wynik.
+
+```{r krotko}
+x <- pacjent$glukoza
+is.numeric(x) && any(!is.na(x))
+length(x) == 0 || all(is.na(x))
+```
+
+## Bezpieczny odczyt pierwszej pozycji
+
+```{r krok-13}
+ma_pierwszy <- function(x) {
+  length(x) > 0 && !is.na(x[[1]])
+}
+ma_pierwszy(numeric(0))
+ma_pierwszy(pacjent$glukoza)
+```
+
+Dla pustej serii test długości daje `FALSE`. R pomija odczyt nieistniejącej pierwszej pozycji.
+
+## Osobna decyzja dla każdej wizyty
+
+`ifelse()` wybiera odpowiedź dla każdego elementu wektora. Brak informacji o obecności pozostaje oznaczony jako `NA`.
+
+```{r etykiety-wizyt}
+ifelse(pacjent$wizyty, "obecność", "nieobecność")
+```
+
+## Etykieta dla brakującego wpisu
+
+```{r krok-14}
+w <- pacjent$wizyty
+etykiety <- ifelse(w, "obecność", "nieobecność")
+etykiety[is.na(w)] <- "brak wpisu"
+etykiety
+```
+
+Wynik ma pięć pozycji. Każda etykieta odpowiada jednemu terminowi z karty.
+
+## Decyzja o całej serii i o pojedynczym wpisie
+
+```{r krok-15}
+kompletnosc(w)
+ifelse(is.na(w), "brak", "znany status")
+```
+
+Funkcja `kompletnosc()` zwraca jeden opis dla całej serii. `ifelse()` zachowuje długość wektora warunków.
+
+## Średnia po usunięciu wszystkich braków
+
+```{r krok-16}
+bez_danych <- c(NA, NA)
+bez_danych[!is.na(bez_danych)]
+mean(bez_danych, na.rm = TRUE)
+```
+
+Po usunięciu braków pozostaje zero liczb. R zwraca `NaN`. W raporcie tę sytuację oznaczymy tym samym symbolem co brak pomiaru.
+
+## Brak dostępnych wyników
+
+Dla pustego pola lub pola z samymi brakami przyjmujemy w raporcie wartość `NA`. Wczesne wyjście z funkcji pomija dalsze obliczenia.
+
+```{r braki-pola}
+srednia_pomiarow <- function(x, miejsca = 1) {
+  if (length(x) == 0 || all(is.na(x))) {
+    return(NA_real_)
+  }
+  round(mean(x, na.rm = TRUE), miejsca)
+}
+```
+
+## Wartość brakująca z zadanym typem
+
+`NA_real_` oznacza brak wartości typu `double`. Średnia dwóch zer jest równa zero.
+
+```{r porownanie}
+srednia_pomiarow(c(NA_real_, NA_real_))
+```
+
+## Brak nazwy na liście leków
+
+```{r krok-17}
+leki <- c("metformina", NA, "ramipryl")
+polacz_nazwy(leki)
+polacz_nazwy(leki[!is.na(leki)])
+```
+
+`paste()` zamienia brak na litery "NA". Usunięcie braków przed połączeniem zachowuje wyłącznie znane nazwy.
+
+## Pole bez żadnej znanej nazwy
+
+```{r krok-18}
+same_braki <- c(NA_character_, NA_character_)
+znane <- same_braki[!is.na(same_braki)]
+polacz_nazwy(znane)
+```
+
+Pusty napis `""` i brak napisu `NA_character_` mają różne znaczenie. W raporcie brak nazwy leku oznaczamy przez `NA_character_`.
+
+## Łączenie znanych nazw
+
+```{r znane-nazwy}
+opis_tekstu <- function(x) {
+  if (all(is.na(x))) return(NA_character_)
+  polacz_nazwy(x[!is.na(x)])
+}
+
+opis_tekstu(leki)
+opis_tekstu(same_braki)
+```
+
+`NA_character_` oznacza brak napisu. W pozostałych przypadkach funkcja łączy znane nazwy.
+
+## Przerwanie obliczeń
+
+`stop()` przerywa wykonanie funkcji i wyświetla opis błędu. `is.vector()` wyklucza m.in. macierze. Drugi test ogranicza wybór do liczb, napisów i wartości logicznych.
+
+```{r walidacja}
+sprawdz_typ <- function(x) {
+  typ_ok <- is.numeric(x) || is.character(x) || is.logical(x)
+  if (!is.vector(x) || !typ_ok) {
+    stop("Nieobsługiwany typ pola")
+  }
+}
+```
+
+## Lista zamiast wektora
+
+```r
+sprawdz_typ(pacjent["glukoza"])
+```
+
+Komunikat "Nieobsługiwany typ pola" wynika z użycia pojedynczych nawiasów. Zapis `pacjent[["glukoza"]]` dostarcza wektor liczbowy.
+
+## Podsumowanie jednego pola
+
+```{r podsumuj}
+podsumuj <- function(x) {
+  sprawdz_typ(x)
+  if (is.numeric(x)) return(srednia_pomiarow(x))
+  if (is.character(x)) return(opis_tekstu(x))
+  if (all(is.na(x))) return(NA_integer_)
+  liczba_wizyt(x)
+}
+```
+
+Po dwóch pierwszych instrukcjach `return()` pozostają tylko wektory logiczne. Przy braku informacji o wszystkich wizytach wynikiem jest `NA_integer_`.
+
+## Wynik zależny od typu
+
+```{r trzy-pola}
+podsumuj(pacjent$glukoza)
+podsumuj(pacjent$leki)
+podsumuj(pacjent$wizyty)
+```
+
+Dla identyfikatora `"P001"` połączenie jednego napisu daje ten sam napis.
+
+## Zero obecności a brak informacji
+
+```{r krok-20}
+podsumuj(c(FALSE, FALSE))
+podsumuj(c(NA, NA))
+podsumuj(c(FALSE, NA))
+```
+
+Pierwsza i trzecia seria dają zero. W trzeciej serii znany jest status tylko jednej wizyty.
+
+## Podsumowanie nazw leków
+
+| Krok | Wynik |
+|---|---|
+| `sprawdz_typ(x)` | Wektor znakowy jest dozwolony |
+| `is.numeric(x)` | `FALSE` |
+| `is.character(x)` | `TRUE` |
+| `opis_tekstu(x)` | Obie nazwy są znane |
+| `polacz_nazwy(x[!is.na(x)])` | metformina, ramipryl |
+
+## Typ brakującego wyniku
+
+```{r rodzaje-brakow}
+typeof(podsumuj(c(NA_real_, NA_real_)))
+typeof(podsumuj(c(NA_character_, NA_character_)))
+typeof(podsumuj(c(NA, NA)))
+```
+
+Średnia jest liczbą typu `double`, opis leków napisem, a liczba wizyt liczbą całkowitą. Każdy z tych typów ma własne oznaczenie braku.
+
+## Pięć pól i jedna funkcja
+
+```{r krok-22}
+podsumuj(pacjent$id)
+podsumuj(pacjent$leki)
+podsumuj(pacjent$glukoza)
+podsumuj(pacjent$cholesterol)
+podsumuj(pacjent$wizyty)
+```
+
+W każdym wywołaniu zmienia się wyłącznie wybrane pole. Kolejne elementy listy można pobierać automatycznie.
+
+# Pętle w R
+
+## Pętla for
+
+**Iteracja** to jedno wykonanie bloku poleceń w pętli.
+
+```{r petla-start}
+for (nazwa in names(badania)) {
+  print(nazwa)
+}
+```
+
+`names(badania)` zwraca dwie nazwy. Pętla wykonuje dwie iteracje.
+
+## Jedna iteracja na jedno badanie
+
+```{r krok-23}
+for (nazwa in c("glukoza", "cholesterol")) {
+  print(nazwa)
+}
+```
+
+W pierwszej iteracji `nazwa` ma wartość `"glukoza"`. Po wykonaniu bloku R przypisuje jej wartość `"cholesterol"` i wykonuje blok ponownie.
+
+## Od nazwy do wyniku
+
+```{r krok-24}
+for (nazwa in names(badania)) {
+  seria <- badania[[nazwa]]
+  print(srednia_pomiarow(seria))
+}
+```
+
+`names(badania)` dostarcza nazwy kolejnych pól. Podwójne nawiasy pobierają serię odpowiadającą bieżącej nazwie.
+
+## Dwie iteracje pętli for
+
+| Zmienna lub wyrażenie | Pierwsza iteracja | Druga iteracja |
+|---|---|---|
+| `nazwa` | glukoza | cholesterol |
+| `seria` | 98, 105, NA, 101 | 180, 195, 190 |
+| `length(seria)` | 4 | 3 |
+| `srednia_pomiarow(seria)` | 101,3 | 188,3 |
+
+Po zakończeniu pętli `seria` zawiera ostatni przetworzony wektor.
+
+## Powtarzanie obliczeń
+
+Każde pole karty wymaga jednego wywołania funkcji. Pętla `for` wykonuje ten sam fragment kodu dla kolejnych elementów listy.
+
+```{r po-elementach}
+for (x in pacjent) {
+  print(podsumuj(x))
+}
+```
+
+## Nadpisywanie wyniku
+
+```{r krok-26}
+for (x in badania) {
+  srednia <- srednia_pomiarow(x)
+}
+srednia
+```
+
+Obie średnie trafiły pod tę samą nazwę. Po drugiej iteracji dostępna jest już tylko średnia dla cholesterolu.
+
+## Dwie średnie w jednym wektorze
+
+```{r krok-27}
+dwie <- numeric(2)
+dwie[1] <- srednia_pomiarow(badania[[1]])
+dwie
+dwie[2] <- srednia_pomiarow(badania[[2]])
+dwie
+```
+
+`numeric(2)` tworzy dwa zera. Pierwsze przypisanie zmienia tylko pierwszą pozycję, drugie uzupełnia kolejną.
+
+## Indeksy kolejnych badań
+
+```{r indeksy-badan}
+names(badania)
+seq_along(badania)
+badania[[2]]
+```
+
+`seq_along()` zwraca kolejne indeksy. Indeks 2 wskazuje tutaj wyniki pomiarów cholesterolu.
+
+## Indeks po obu stronach przypisania
+
+```{r krok-28}
+dwie <- numeric(length(badania))
+for (i in seq_along(badania)) {
+  dwie[i] <- srednia_pomiarow(badania[[i]])
+}
+dwie
+```
+
+Po prawej stronie `i` wskazuje serię w liście. Po lewej wskazuje miejsce na jej średnią w wektorze.
+
+## Liczba i napis w jednym wektorze
+
+```{r krok-29}
+proba <- numeric(2)
+proba[1] <- 101.3
+proba[2] <- "P001"
+str(proba)
+```
+
+Po dodaniu identyfikatora obie pozycje są napisami. W raporcie zbierającym wyniki różnych typów potrzebna będzie lista.
+
+## Numer pola
+
+`seq_along()` tworzy kolejne indeksy elementów listy. Indeks daje dostęp zarówno do nazwy pola, jak i do jego zawartości.
+
+```{r indeksy}
+seq_along(pacjent)
+i <- 3
+names(pacjent)[i]
+pacjent[[i]]
+```
+
+## Pięć kolejnych iteracji
+
+| `i` | `names(pacjent)[i]` | `podsumuj(pacjent[[i]])` |
+|---:|---|---|
+| 1 | id | P001 |
+| 2 | leki | metformina, ramipryl |
+| 3 | glukoza | 101,3 |
+| 4 | cholesterol | 188,3 |
+| 5 | wizyty | 3 |
+
+## Rezerwacja miejsca w liście wyników
+
+```{r krok-30}
+robocza <- vector("list", length(pacjent))
+names(robocza) <- names(pacjent)
+str(robocza)
+```
+
+Lista ma już pięć nazwanych pozycji. Każda zawiera początkowo `NULL`.
+
+## Stan listy po dwóch iteracjach
+
+```{r krok-31}
+for (i in 1:2) {
+  robocza[[i]] <- podsumuj(pacjent[[i]])
+}
+str(robocza)
+```
+
+Identyfikator i nazwy leków zajmują dwie pierwsze pozycje. Pozostałe trzy nadal czekają na wynik.
+
+## Trzecia iteracja
+
+```{r krok-32}
+i <- 3
+x <- pacjent[[i]]
+robocza[[i]] <- podsumuj(x)
+str(robocza[2:4])
+```
+
+W polu `glukoza` znajduje się teraz liczba 101,3. Poprzednia pozycja zachowała typ znakowy.
+
+## Zapisywanie wyników
+
+`vector("list", n)` przygotowuje miejsce na `n` elementów. Każdy wynik trafia na pozycję odpowiadającą polu wejściowemu.
+
+```{r petla-lista}
+wyniki <- vector("list", length(pacjent))
+names(wyniki) <- names(pacjent)
+
+for (i in seq_along(pacjent)) {
+  wyniki[[i]] <- podsumuj(pacjent[[i]])
+}
+
+wyniki
+```
+
+## Struktura raportu
+
+```{r raport-lista}
+str(wyniki)
+```
+
+Raport zachowuje nazwy pięciu pól. Każde pole zawiera teraz jedną wartość.
+
+## Brak wartości w gotowym raporcie
+
+```{r krok-33}
+test <- wyniki
+test[[3]] <- NA_real_
+length(test)
+names(test)
+```
+
+Przypisanie `NA_real_` zachowuje pole glukozy i pozycje następnych elementów.
+
+## Usunięcie pozycji podczas iteracji
+
+```{r krok-34}
+test[[3]] <- NULL
+names(test)
+test[[3]]
+```
+
+Po usunięciu glukozy pod numerem 3 znajduje się cholesterol. Kolejne przypisania według starych indeksów trafiłyby do niewłaściwych pól.
+
+## Zachowanie miejsca na NULL
+
+```{r krok-35}
+test <- wyniki
+test[3] <- list(NULL)
+names(test)
+is.null(test[[3]])
+```
+
+Pojedyncze nawiasy zastępują fragment listy inną listą. Zachowana zostaje pozycja o nazwie `glukoza`.
+
+## Iteracja po nazwach
+
+Przy unikatowych nazwach pól można użyć nazwy bezpośrednio jako indeksu.
+
+```{r petla-nazwy}
+po_nazwach <- list()
+for (pole in names(pacjent)) {
+  po_nazwach[[pole]] <- podsumuj(pacjent[[pole]])
+}
+identical(wyniki, po_nazwach)
+```
+
+## Pusta lista
+
+Dla pustej listy `1:length(x)` tworzy sekwencję od 1 do 0. Funkcje `seq_along(x)` i `seq_len(length(x))` zwracają pusty wektor indeksów.
+
+```{r pusta-lista}
+x <- list()
+1:length(x)
+seq_along(x)
+seq_len(length(x))
+```
+
+## Brak iteracji dla pustego wejścia
+
+```{r krok-36}
+podsumuj_liste <- function(dane) {
+  wynik <- vector("list", length(dane))
+  for (i in seq_along(dane)) {
+    wynik[[i]] <- podsumuj(dane[[i]])
+  }
+  wynik
+}
+podsumuj_liste(list())
+```
+
+Pętla nie wykonuje żadnego przypisania. Funkcja zwraca pustą listę.
+
+## Wybór pól liczbowych
+
+```{r krok-37}
+for (pole in names(pacjent)) {
+  if (is.numeric(pacjent[[pole]])) {
+    print(pole)
+  }
+}
+```
+
+Wewnątrz warunku można umieścić wszystkie obliczenia dla badań. Przy dłuższym bloku wygodnie jest od razu pominąć pozostałe pola.
+
+## Pominięcie reszty iteracji za pomocą next
+
+`next` przechodzi do następnego pola. Do raportu z badań trafiają wyłącznie pola liczbowe.
+
+```{r tylko-liczby}
+srednie <- list()
+for (pole in names(pacjent)) {
+  x <- pacjent[[pole]]
+  if (!is.numeric(x)) next
+  srednie[[pole]] <- srednia_pomiarow(x)
+}
+str(srednie)
+```
+
+## Zakończenie pętli za pomocą break
+
+`break` kończy całą pętlę. Wyszukiwanie zatrzymuje się na pierwszym polu zawierającym brak danych.
+
+```{r pierwszy-brak}
+pierwszy_brak <- NA_character_
+for (pole in names(pacjent)) {
+  if (any(is.na(pacjent[[pole]]))) {
+    pierwszy_brak <- pole
+    break
+  }
+}
+pierwszy_brak
+```
+
+## Przebieg pętli z next i break
+
+| Pole | `next` dla pól nieliczbowych | `break` przy pierwszym braku |
+|---|---|---|
+| id | pominięte | braków 0 |
+| leki | pominięte | braków 0 |
+| glukoza | średnia 101,3 | koniec wyszukiwania |
+| cholesterol | średnia 188,3 | pominięte |
+| wizyty | pominięte | pominięte |
+
+## Pierwszy dostępny pomiar
+
+```{r krok-39}
+seria <- c(NA, NA, 98, 105)
+pozycja <- NA_integer_
+for (i in seq_along(seria)) {
+  if (!is.na(seria[i])) {
+    pozycja <- i
+    break
+  }
+}
+pozycja
+```
+
+Dwa początkowe braki przesuwają pierwszy dostępny wynik na pozycję 3.
+
+## Pętla sterowana warunkiem
+
+```{r krok-40}
+i <- 1
+while (i <= length(seria) && is.na(seria[i])) {
+  i <- i + 1
+}
+i
+```
+
+`while` sprawdza warunek przed każdą iteracją. Indeks rośnie, dopóki wskazuje brakującą wartość w granicach serii.
+
+## Koniec serii bez wyniku
+
+```{r krok-41}
+pierwszy_znany <- function(x) {
+  i <- 1
+  while (i <= length(x) && is.na(x[i])) {
+    i <- i + 1
+  }
+  if (i > length(x)) return(NA_integer_)
+  i
+}
+```
+
+Po przejściu przez same braki licznik jest o jeden większy od długości wektora.
+
+## Kontrola granic wyszukiwania
+
+```{r krok-42}
+pierwszy_znany(pacjent$glukoza)
+pierwszy_znany(seria)
+pierwszy_znany(c(NA, NA))
+pierwszy_znany(numeric(0))
+```
+
+Dla kompletnego początku serii pętla kończy się przed pierwszą iteracją. Dla pustej serii także pomija blok, ale funkcja zwraca brak indeksu.
+
+## Jawny warunek wyjścia z repeat
+
+```{r krok-43}
+i <- 1
+repeat {
+  if (i > length(seria)) break
+  if (!is.na(seria[i])) break
+  i <- i + 1
+}
+i
+```
+
+`repeat` rozpoczyna wykonywanie bloku bez testu wstępnego. Dwie instrukcje `break` odpowiadają dwóm powodom zakończenia wyszukiwania.
+
+## Operacja na całym wektorze
+
+```{r krok-44}
+pozycje <- which(!is.na(seria))
+pozycje
+pozycje[1]
+```
+
+`which()` zwraca indeksy wszystkich pozycji spełniających warunek. Pętla z `break` mogła zakończyć pracę już przy pierwszej z nich.
+
+## Od pętli do funkcji lapply()
+
+```{r krok-45}
+raport_badan <- podsumuj_liste(badania)
+str(raport_badan)
+```
+
+Wyszukiwanie pierwszego wyniku wymagało decyzji o zakończeniu pętli. W raporcie każde pole otrzymuje własny wynik. Ten schemat realizuje gotowa funkcja `lapply()`.
+
+# Rodzina funkcji apply
+
+## Funkcja jako argument
+
+Nazwa `podsumuj` wskazuje funkcję. Nawiasy w zapisie `podsumuj(x)` oznaczają jej wywołanie.
+
+```{r funkcja-argument}
+zastosuj <- function(x, funkcja) {
+  funkcja(x)
+}
+
+zastosuj(pacjent$leki, podsumuj)
+zastosuj(pacjent$leki, length)
+```
+
+## Dwa wywołania funkcji podsumuj()
+
+```{r krok-46}
+recznie <- list(
+  glukoza = podsumuj(badania$glukoza),
+  cholesterol = podsumuj(badania$cholesterol)
+)
+identical(recznie, lapply(badania, podsumuj))
+```
+
+Pierwszy argument `lapply()` dostarcza elementy. Drugi wskazuje funkcję wywoływaną kolejno dla każdego z nich.
+
+## Nazwy w wyniku
+
+```{r krok-47}
+names(podsumuj_liste(badania))
+names(lapply(badania, podsumuj))
+```
+
+Własna funkcja `podsumuj_liste()` przygotowała listę bez nazw. `lapply()` przenosi nazwy z wejścia. Pełny odpowiednik z pętlą musi je skopiować.
+
+## Ta sama lista wyników z for i lapply()
+
+```{r porownanie-list}
+raport_for <- vector("list", length(pacjent))
+names(raport_for) <- names(pacjent)
+for (i in seq_along(pacjent)) {
+  raport_for[[i]] <- podsumuj(pacjent[[i]])
+}
+
+raport_lista <- lapply(pacjent, podsumuj)
+identical(raport_for, raport_lista)
+```
+
+## Wynik lapply()
+
+`lapply()` wywołuje funkcję dla każdego elementu listy. Wynik także jest listą. Każdy element zachowuje swój typ.
+
+```{r struktura-lapply}
+str(raport_lista)
+```
+
+## Długość pola przed podsumowaniem i po nim
+
+```{r krok-48}
+lengths(pacjent)
+lengths(raport_lista)
+```
+
+Każdy wynik ma teraz długość jeden. O możliwości dalszych obliczeń decyduje jeszcze jego typ.
+
+## Wynik liczbowy wewnątrz listy
+
+```{r krok-49}
+raport_lista$glukoza
+raport_lista$glukoza + 1
+typeof(raport_lista$leki)
+```
+
+Lista przechowuje średnią jako liczbę nawet wtedy, gdy sąsiednie pole zawiera tekst.
+
+## Uproszczenie wyniku
+
+`sapply()` próbuje uprościć listę wyników. Tutaj każde pole zwraca jedną wartość, a obecność napisów powoduje konwersję całego wyniku do typu znakowego.
+
+```{r uproszczenie}
+raport_wektor <- sapply(pacjent, podsumuj)
+raport_wektor
+typeof(raport_wektor)
+```
+
+## Konsekwencje uproszczenia
+
+```{r krok-50}
+typeof(raport_wektor[["glukoza"]])
+typeof(raport_lista[["glukoza"]])
+```
+
+Na ekranie obie średnie wyglądają podobnie. Dodanie 1 do napisu `"101.3"` zakończy się błędem.
+
+## Jedna liczba z każdego badania
+
+```{r krok-51}
+sapply(badania, srednia_pomiarow)
+typeof(sapply(badania, srednia_pomiarow))
+```
+
+Po ograniczeniu wejścia do dwóch badań oba wyniki są liczbami. `sapply()` zwraca nazwany wektor liczbowy.
+
+## Dwie liczby z każdego badania
+
+```{r krok-52}
+granice <- function(x) {
+  range(x, na.rm = TRUE)
+}
+granice(pacjent$glukoza)
+sapply(badania, granice)
+```
+
+`range()` zwraca minimum i maksimum. Dwa wyniki jednakowej długości tworzą macierz. Kolumny odpowiadają badaniom, a wiersze wartościom skrajnym.
+
+## Wyniki o różnych długościach
+
+```{r krok-53}
+pierwsze <- function(x) {
+  x[seq_len(min(2, length(x)))]
+}
+str(sapply(pacjent, pierwsze))
+```
+
+Identyfikator ma jedną pozycję, a pozostałe pola dostarczają po dwie. Przy tych długościach `sapply()` pozostawia listę.
+
+## Wpływ danych na postać wyniku
+
+| Wywołanie | Wynik |
+|---|---|
+| `sapply(badania, srednia_pomiarow)` | Wektor liczbowy |
+| `sapply(pacjent, podsumuj)` | Wektor znakowy |
+| `sapply(badania, granice)` | Macierz |
+| `sapply(pacjent, pierwsze)` | Lista |
+
+Przy dalszym przetwarzaniu często wiadomo z góry, ile wartości ma zwrócić każda iteracja.
+
+## Liczba pozycji w każdym polu
+
+Dla funkcji `length()` wszystkie wyniki w tej karcie są pojedynczymi liczbami całkowitymi.
+
+```{r dlugosci-for}
+n <- integer(length(pacjent))
+names(n) <- names(pacjent)
+for (i in seq_along(pacjent)) {
+  n[i] <- length(pacjent[[i]])
+}
+n
+```
+
+## Wzorzec wyniku dla vapply()
+
+```{r krok-55}
+integer(1)
+numeric(1)
+character(1)
+logical(1)
+```
+
+Każde wyrażenie tworzy wektor długości jeden. Dla `vapply()` taki wektor będzie wzorcem typu i długości wyniku.
+
+## Kontrola typu wyniku
+
+Trzeci argument `vapply()` określa oczekiwany kształt i typ wyniku pojedynczego wywołania. `integer(1)` oznacza jedną liczbę całkowitą.
+
+```{r vapply-dlugosci}
+sapply(pacjent, length)
+vapply(pacjent, length, integer(1))
+identical(n, vapply(pacjent, length, integer(1)))
+```
+
+## Niezgodna długość wyniku w vapply()
+
+```r
+vapply(badania, granice, numeric(1))
+```
+
+Pierwsze wywołanie `granice()` zwraca dwie liczby. `vapply()` przerywa obliczenia i wskazuje oczekiwaną długość 1 oraz otrzymaną długość 2.
+
+## Wzorzec dla minimum i maksimum
+
+```{r krok-57}
+zakresy <- vapply(badania, granice, numeric(2))
+zakresy
+identical(zakresy, sapply(badania, granice))
+```
+
+Wzorzec `numeric(2)` wymaga dwóch wartości liczbowych. Dla tych danych wynik jest taki sam jak przy automatycznym uproszczeniu.
+
+## Niezgodny typ wyniku w vapply()
+
+```r
+vapply(pacjent, podsumuj, numeric(1))
+```
+
+Identyfikator `"P001"` ma oczekiwaną długość, ale jest napisem. Dla całej karty właściwy jest wynik w postaci listy.
+
+## Pusta lista w sapply() i vapply()
+
+```{r krok-59}
+str(sapply(list(), length))
+str(vapply(list(), length, integer(1)))
+```
+
+Dla pustej listy `sapply()` nie ma wartości do uproszczenia. `vapply()` nadal zwraca wektor całkowity długości zero.
+
+## Liczba braków w każdym polu
+
+```{r braki-for}
+braki <- integer(length(pacjent))
+names(braki) <- names(pacjent)
+for (i in seq_along(pacjent)) {
+  braki[i] <- sum(is.na(pacjent[[i]]))
+}
+braki
+```
+
+## Nazwana funkcja pomocnicza
+
+```{r krok-60}
+policz_braki <- function(x) {
+  sum(is.na(x))
+}
+policz_braki(pacjent$glukoza)
+vapply(pacjent, policz_braki, integer(1))
+```
+
+Ciało funkcji zawiera wyrażenie z prawej strony przypisania w pętli. Argument `x` otrzymuje kolejno zawartość każdego pola.
+
+## Funkcja anonimowa
+
+Funkcję używaną w jednym miejscu można zdefiniować bezpośrednio w wywołaniu `vapply()`.
+
+```{r anonimowa}
+braki_v <- vapply(
+  pacjent,
+  function(x) sum(is.na(x)),
+  integer(1)
+)
+identical(braki, braki_v)
+```
+
+## Liczba znanych wpisów w każdym polu
+
+```{r krok-61}
+dostepne <- n - braki_v
+dostepne
+identical(dostepne,
+          vapply(pacjent, liczba_wpisow, integer(1)))
+```
+
+W polu wizyt są cztery znane wpisy. Trzy oznaczają obecność, jeden nieobecność.
+
+## Wspólna dokładność dla obu badań
+
+Lista `badania` zawiera pola `glukoza` i `cholesterol`. W każdej iteracji wywołujemy tę samą funkcję z argumentem `miejsca = 2`.
+
+```{r precyzja-for}
+pomiar <- numeric(length(badania))
+names(pomiar) <- names(badania)
+for (i in seq_along(badania)) {
+  pomiar[i] <- srednia_pomiarow(badania[[i]], miejsca = 2)
+}
+pomiar
+```
+
+## Argumenty funkcji vapply()
+
+```{r argumenty-vapply}
+args(vapply)
+```
+
+`X` to dane, `FUN` to funkcja, a `FUN.VALUE` to wzorzec jej wyniku. Podobnie jak w `paste()` pozycja `...` pozwala podać dodatkowe argumenty.
+
+## Trzy kropki w vapply()
+
+`numeric(1)` określa typ i długość wyniku. Przez `...` funkcja `vapply()` przekazuje `miejsca = 2` do każdego wywołania `srednia_pomiarow()`.
+
+```{r precyzja-vapply}
+pomiar_v <- vapply(
+  badania, srednia_pomiarow, numeric(1), miejsca = 2
+)
+pomiar_v
+identical(pomiar, pomiar_v)
+```
+
+## Rozstęp dla każdego badania
+
+```{r krok-77}
+rozstep <- function(x) {
+  max(x) - min(x)
+}
+rozstep(zakresy[, 1])
+```
+
+Macierz `zakresy` zawiera w pierwszym wierszu minima, a w drugim maksima. Zapis `[, 1]` wybiera wszystkie wiersze pierwszej kolumny. Dla glukozy rozstęp wynosi 7 mg/dl.
+
+## Pętla po kolumnach macierzy
+
+```{r krok-78}
+rozstepy <- numeric(ncol(zakresy))
+names(rozstepy) <- colnames(zakresy)
+for (i in seq_len(ncol(zakresy))) {
+  rozstepy[i] <- rozstep(zakresy[, i])
+}
+rozstepy
+```
+
+`ncol()` podaje liczbę kolumn, a `colnames()` ich nazwy. Każda kolumna odpowiada jednemu badaniu.
+
+## Funkcja apply() dla macierzy
+
+```{r krok-79}
+rozstepy_a <- apply(zakresy, 2, rozstep)
+rozstepy_a
+identical(rozstepy_a, rozstepy)
+```
+
+Drugi argument określa kierunek obliczeń. Wartość 2 oznacza kolumny, a 1 wiersze. Tutaj obie wartości z jednego badania leżą w tej samej kolumnie.
+
+## Wybór sposobu iteracji
+
+| Potrzebny wynik | Rozwiązanie |
+|---|---|
+| Pierwsze pole z brakiem | `for` i `break` |
+| Raport z polami różnych typów | `lapply()` |
+| Szybki podgląd średnich | `sapply()` |
+| Jedna liczba braków dla każdego pola | `vapply()` i `integer(1)` |
+
+W raporcie dla każdego pola potrzebne będą jednocześnie typ, liczba braków i wynik obliczeń.
+
+## Dwa poziomy listy
+
+Każde pole ma własny opis. Obok wyniku zapisujemy typ danych, liczbę znanych wpisów i liczbę braków.
+
+```{r opis-pola}
+opisz_pole <- function(x) {
+  list(
+    typ = typeof(x),
+    n = liczba_wpisow(x),
+    braki = sum(is.na(x)),
+    wynik = podsumuj(x)
+  )
+}
+```
+
+## Opis pola "glukoza"
+
+```{r krok-63}
+opis_glukozy <- opisz_pole(pacjent$glukoza)
+str(opis_glukozy)
+```
+
+Typ `double` opisuje wektor wejściowy. Jeden z czterech pomiarów jest niedostępny. Średnia 101,3 mg/dl pochodzi z trzech pozostałych.
+
+## Pełny raport z karty pacjenta
+
+```{r pelny-raport}
+karta <- list()
+for (pole in names(pacjent)) {
+  karta[[pole]] <- opisz_pole(pacjent[[pole]])
+}
+
+raport_karty <- lapply(pacjent, opisz_pole)
+identical(karta, raport_karty)
+```
+
+## Odczyt raportu
+
+```{r odczyt-raportu}
+str(raport_karty$glukoza)
+str(raport_karty$wizyty)
+```
+
+Dla glukozy wynikiem jest średnia z trzech pomiarów. Dla wizyt wynikiem jest liczba potwierdzonych obecności.
+
+## Znaczenie pola a typ danych
+
+```{r sens-typu}
+numery_wizyt <- c(101, 102, 103)
+podsumuj(numery_wizyt)
+```
+
+Funkcja zwraca 102. Liczby oznaczają tu identyfikatory wizyt, więc ich średnia nie opisuje przebiegu wizyt. Sposób podsumowania zależy także od znaczenia pola.
+
+
+# Raport dla dwóch pacjentów
+
+## Druga karta pacjenta
+
+```{r krok-64}
+pacjent2 <- list(
+  id = "P002",
+  wizyty = c(FALSE, FALSE),
+  cholesterol = c(182, 198),
+  leki = c("ramipryl", NA),
+  glukoza = c(NA_real_, NA_real_)
+)
+```
+
+Druga karta ma te same nazwy pól w innej kolejności. Obie wizyty mają znany status, ale brakuje obu wyników glukozy.
+
+## Ta sama pozycja w dwóch kartach
+
+```{r krok-65}
+pacjent[[3]]
+pacjent2[[3]]
+names(pacjent)[3]
+names(pacjent2)[3]
+```
+
+Pod numerem 3 w pierwszej karcie są pomiary glukozy, w drugiej wyniki cholesterolu. Porównanie według pozycji połączyłoby różne badania.
+
+## Kolejność pól w karcie
+
+```{r krok-66}
+pola <- c("id", "leki", "glukoza", "cholesterol", "wizyty")
+identical(pola, names(pacjent2))
+identical(pola, names(pacjent2[pola]))
+```
+
+Indeksowanie wektorem nazw ustawia pola drugiej karty w kolejności z pierwszej karty.
+
+## Sprawdzenie obecności pola
+
+```{r krok-67}
+bez_glukozy <- pacjent2
+bez_glukozy$glukoza <- NULL
+"glukoza" %in% names(bez_glukozy)
+"glukoza" %in% names(pacjent2)
+```
+
+Operator `%in%` sprawdza przynależność do zbioru nazw. Pole z dwoma brakami nadal występuje w drugiej karcie.
+
+## Powtórzona nazwa pola
+
+```{r duplikat}
+kopia2 <- c(pacjent2, list(glukoza = c(99, 101)))
+names(kopia2)
+anyDuplicated(names(kopia2))
+kopia2[["glukoza"]]
+```
+
+`anyDuplicated()` podaje pozycję pierwszego powtórzenia lub zero. Odczyt po nazwie wybiera pierwsze pole "glukoza", więc druga seria zostałaby pominięta.
+
+## Kontrola nazw pól
+
+```{r krok-68}
+sprawdz_pola <- function(karta, wymagane) {
+  if (anyDuplicated(names(karta)) > 0) stop("Powtórzona nazwa")
+  brak <- wymagane[!(wymagane %in% names(karta))]
+  if (length(brak) > 0) {
+    stop(paste("Brak pól", polacz_nazwy(brak)))
+  }
+  karta[wymagane]
+}
+```
+
+Nazwy muszą być unikatowe. Funkcja wybiera wymagane pola w podanej kolejności.
+
+## Typy pól w karcie
+
+```{r kontrola-typow}
+sprawdz_karte <- function(dane) {
+  if (!is.character(dane$id)) stop("Identyfikator")
+  if (!is.character(dane$leki)) stop("Nazwy leków")
+  if (!is.logical(dane$wizyty)) stop("Obecność")
+  if (!is.numeric(dane$glukoza)) stop("Glukoza")
+  if (!is.numeric(dane$cholesterol)) stop("Cholesterol")
+}
+```
+
+Liczbowy identyfikator trafiłby do funkcji obliczającej średnią. Przed podsumowaniem karty sprawdzamy typ każdego pola.
+
+## Raport dla jednej osoby
+
+```{r krok-69}
+raport_osoby <- function(karta, wymagane) {
+  dane <- sprawdz_pola(karta, wymagane)
+  sprawdz_karte(dane)
+  lapply(dane, opisz_pole)
+}
+druga <- raport_osoby(pacjent2, pola)
+str(druga$glukoza)
+```
+
+Pole istnieje. Oba wyniki są nieznane, więc w podsumowaniu glukozy pozostaje `NA`.
+
+## Lista kart
+
+```{r krok-70}
+karty <- list(P001 = pacjent, P002 = pacjent2)
+names(karty)
+karty$P002$wizyty
+```
+
+Pierwsza nazwa wybiera osobę. Druga nazwa wybiera pole w jej karcie.
+
+## Jedna iteracja na osobę
+
+```{r krok-71}
+raporty_for <- list()
+for (id in names(karty)) {
+  raporty_for[[id]] <- raport_osoby(karty[[id]], pola)
+}
+raporty_for$P002$wizyty$wynik
+```
+
+Pętla zewnętrzna wybiera osobę. Wewnątrz `raport_osoby()` funkcja `lapply()` przechodzi przez pola tej osoby.
+
+## Zagnieżdżone wywołania lapply()
+
+```{r krok-72}
+raporty <- lapply(karty, raport_osoby, wymagane = pola)
+identical(raporty_for, raporty)
+identical(raporty$P001, raport_karty)
+```
+
+Pierwsze porównanie sprawdza zgodność z pętlą. Drugie sprawdza, czy po dodaniu pacjenta P002 raport P001 pozostał taki sam.
+
+## Średnia glukozy dla obu osób
+
+```{r krok-73}
+wynik_glukozy <- function(raport) {
+  raport$glukoza$wynik
+}
+vapply(raporty, wynik_glukozy, numeric(1))
+```
+
+W obu kartach wynik dla glukozy ma typ `double`. Dla P001 jest to średnia 101,3 mg/dl, a dla P002 brak wartości `NA_real_`.
+
+## Wybór badania przez argument
+
+```{r krok-74}
+wynik_badania <- function(raport, nazwa) {
+  raport[[nazwa]]$wynik
+}
+vapply(raporty, wynik_badania, numeric(1),
+       nazwa = "cholesterol")
+```
+
+Nazwa badania pozostaje wspólna dla obu wywołań. Średnie cholesterolu wynoszą odpowiednio 188,3 i 190 mg/dl.
+
+## Sprawdzenie wyników na znanych danych
+
+```{r krok-75}
+stopifnot(
+  raporty$P001$glukoza$wynik == 101.3,
+  is.na(raporty$P002$glukoza$wynik),
+  raporty$P002$glukoza$braki == 2,
+  raporty$P002$wizyty$wynik == 0
+)
+```
+
+`stopifnot()` przerywa wykonanie przy niespełnionym warunku. Po przejściu wszystkich testów obliczenia toczą się dalej bez komunikatu.
+
+## Obecności i nieobecności
+
+```{r nieobecnosci}
+nieobecnosci <- function(raport) {
+  w <- raport$wizyty
+  w$n - w$wynik
+}
+vapply(raporty, nieobecnosci, integer(1))
+```
+
+W karcie P001 są cztery znane wpisy i trzy obecności. Pozostaje jedna nieobecność. Piąty termin ma nieznany status.
+
+## Raport z dwóch kart
+
+| Informacja | P001 | P002 |
+|---|---:|---:|
+| Średnia glukozy (mg/dl) | 101,3 | brak danych |
+| Brakujące pomiary glukozy | 1 | 2 |
+| Średnia cholesterolu (mg/dl) | 188,3 | 190,0 |
+| Potwierdzone obecności | 3 | 0 |
+| Potwierdzone nieobecności | 1 | 2 |
+| Wizyty bez informacji o obecności | 1 | 0 |
+
+Dla P002 zero oznacza brak obecności. Brak średniej glukozy wynika z braku obu pomiarów.
