@@ -14,9 +14,9 @@ output: html_document
 
 1. Stwórz funkcję `wystapienia(lista, element)`, która znajduje wszystkie wystąpienia określonego elementu w zagnieżdżonej liście i zwraca ich indeksy.
 
-1. Napisz funkcję `rekurencyjna_silnia(a)`, która rekurencyjnie oblicza silnię liczby całkowitej. Funkcja powinna przyjmować jako argument liczbę całkowitą n i zwracać wartość silni.
+1. Napisz funkcję `rekurencyjna_silnia(a)`, która rekurencyjnie oblicza silnię (https://pl.wikipedia.org/wiki/Silnia) liczby całkowitej. Funkcja powinna przyjmować jako argument liczbę całkowitą n i zwracać wartość silni.
 
-1. Napisz funkcję `LCS(a, b)`, która przyjmuje dwa ciągi znaków i zwraca najdłuższy wspólny podciąg (LCS) tych ciągów. LCS to ciąg znaków, który występuje zarówno w pierwszym, jak i drugim ciągu, oraz jest najdłuższym spośród wszystkich wspólnych podciągów.
+1. Napisz funkcję `LCS(a, b)`, która przyjmuje dwa ciągi znaków i zwraca najdłuższy wspólny podciąg (Longest Common Substring) tych ciągów. LCS to ciąg znaków, który występuje zarówno w pierwszym, jak i drugim ciągu, oraz jest najdłuższym spośród wszystkich wspólnych podciągów. Np. `LCS("aaabbb", "ab")` powinno zwrócić `"ab"`.
 
 1. Napisz funkcję `wynik_logiczny(wyrazenie)`, która przyjmuje wyrażenie logiczne w postaci ciągu znaków, analizuje je i zwraca wynik logiczny. Na przykład, funkcja powinna obsługiwać wyrażenia typu "!(TRUE & FALSE) | (TRUE & FALSE)" i zwracać prawdę (TRUE).
 
