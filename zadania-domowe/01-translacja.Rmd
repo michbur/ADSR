@@ -4,6 +4,8 @@ author: "Michał Burdukiewicz"
 output: html_document
 ---
 
+Wsparcie merytoryczne: https://zpe.gov.pl/a/kod-genetyczny/D3KXAHRVz
+
 Poniższy wektor przedstawia nić kodującą DNA zapisaną w kierunku 5′ - 3′. Każdy element wektora odpowiada jednemu nukleotydowi.
 
 ```{r}

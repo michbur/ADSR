@@ -301,7 +301,7 @@ Po połączeniu list, elementy znajdują się na tym samym poziomie.
 ## Od karty do raportu
 
 | Dane wejściowe | Informacja w raporcie |
-|---|---|
+|---|---| 
 | Leki | Jeden napis z nazwami wszystkich użytych leków oddzielonych przecinkiem |
 | Glukoza (mg/dl) | Średnia z dostępnych wyników (z dokładnością do jednego miejsca po przecinku) |
 | Obecność na wizytach | Liczba potwierdzonych wizyt |
